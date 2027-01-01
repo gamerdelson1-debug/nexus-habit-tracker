@@ -14,6 +14,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("nexus_habit_os_v4");
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        var s = parsed && parsed.settings;
+        if (!s) return;
+        var h = document.documentElement;
+        if (s.theme === "light" || s.theme === "dark") {
+          h.setAttribute("data-theme", s.theme);
+          var m = document.getElementById("metaThemeColor");
+          if (m) m.content = s.theme === "light" ? "#f3f6fa" : "#070b12";
+        }
+        if (s.textSize === "sm" || s.textSize === "md" || s.textSize === "lg") h.setAttribute("data-text-size", s.textSize);
+        if (s.fontStyle === "scifi" || s.fontStyle === "clean" || s.fontStyle === "mono") h.setAttribute("data-font", s.fontStyle);
+        h.setAttribute("data-fx", s.effects === false ? "off" : "on");
+      } catch (e) {}
+    })();
+  </script>
   <style>
     /* ============================================================
        NEXUS HABIT OS v4.0 — DESIGN TOKENS & THEME SYSTEM
@@ -104,6 +124,16 @@
       --heatmap-3: rgba(34, 211, 238, 0.72);
       --heatmap-4: #22d3ee;
       --modal-backdrop: rgba(2, 6, 16, 0.78);
+      /* Liquid glass transition & preloader tokens */
+      --glass-veil: linear-gradient(135deg, rgba(13, 24, 40, 0.56) 0%, rgba(16, 32, 52, 0.42) 45%, rgba(8, 16, 28, 0.60) 100%);
+      --glass-sheen: linear-gradient(108deg, transparent 15%, rgba(255, 255, 255, 0.08) 38%, rgba(34, 211, 238, 0.22) 50%, rgba(255, 255, 255, 0.14) 56%, transparent 78%);
+      --glass-rim: rgba(255, 255, 255, 0.18);
+      --glass-rim-accent: rgba(34, 211, 238, 0.45);
+      --glass-caustic: rgba(34, 211, 238, 0.20);
+      --glass-card-sheen: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.07) 44%, rgba(34, 211, 238, 0.13) 50%, transparent 74%);
+      --dock-pill-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(34, 211, 238, 0.16) 52%, rgba(34, 211, 238, 0.06) 100%);
+      --dock-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(34, 211, 238, 0.25), 0 8px 20px -6px rgba(34, 211, 238, 0.30);
+      --preloader-bg: radial-gradient(ellipse 70% 55% at 50% 42%, rgba(34, 211, 238, 0.13), transparent 62%), linear-gradient(180deg, #060a11 0%, #09101b 55%, #05080f 100%);
     }
 
     /* ---------- LIGHT THEME: ARCTIC LAB HUD ---------- */
@@ -153,6 +183,16 @@
       --heatmap-3: rgba(8, 145, 178, 0.72);
       --heatmap-4: #0891b2;
       --modal-backdrop: rgba(15, 23, 42, 0.42);
+      /* Liquid glass transition & preloader tokens */
+      --glass-veil: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(235, 245, 252, 0.48) 45%, rgba(241, 245, 249, 0.66) 100%);
+      --glass-sheen: linear-gradient(108deg, transparent 15%, rgba(255, 255, 255, 0.68) 38%, rgba(8, 145, 178, 0.16) 50%, rgba(255, 255, 255, 0.72) 56%, transparent 78%);
+      --glass-rim: rgba(255, 255, 255, 0.85);
+      --glass-rim-accent: rgba(8, 145, 178, 0.40);
+      --glass-caustic: rgba(8, 145, 178, 0.14);
+      --glass-card-sheen: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 44%, rgba(8, 145, 178, 0.10) 50%, transparent 74%);
+      --dock-pill-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.86) 0%, rgba(8, 145, 178, 0.13) 55%, rgba(8, 145, 178, 0.06) 100%);
+      --dock-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(8, 145, 178, 0.20), 0 8px 20px -8px rgba(8, 145, 178, 0.26);
+      --preloader-bg: radial-gradient(ellipse 70% 55% at 50% 42%, rgba(8, 145, 178, 0.12), transparent 62%), linear-gradient(180deg, #f4f7fb 0%, #eef3f9 55%, #f5f8fc 100%);
     }
 
     /* ============================================================
@@ -257,6 +297,8 @@
 
     /* ---------- HEADER BAR ---------- */
     .topbar {
+      position: relative;
+      z-index: 35;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -380,13 +422,116 @@
     .icon-btn:active { transform: scale(0.94); }
 
     /* ============================================================
-       TAB VIEWS & ANIMATIONS
+       TAB VIEWS & LIQUID GLASS TRANSITIONS
        ============================================================ */
     .tab-view {
       display: none;
-      animation: viewIn 0.36s var(--ease-out);
+      --slide-dir: 1;
+      will-change: opacity, transform, filter;
     }
-    .tab-view.active { display: block; }
+    .tab-view.active {
+      display: block;
+    }
+    .tab-view.liquid-exit {
+      display: block;
+      animation: liquidExit 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      pointer-events: none;
+    }
+    .tab-view.liquid-enter {
+      display: block;
+      animation: liquidEnter 0.56s var(--ease-out) both;
+    }
+    .tab-view.liquid-enter .hud-card {
+      animation: liquidCardIn 0.58s var(--ease-out) both;
+    }
+    .tab-view.liquid-enter .home-stack > *:nth-child(1),
+    .tab-view.liquid-enter .tasks-stack > *:nth-child(1),
+    .tab-view.liquid-enter .report-stack > *:nth-child(1),
+    .tab-view.liquid-enter .settings-stack > *:nth-child(1) { animation-delay: 0.02s; }
+    .tab-view.liquid-enter .home-stack > *:nth-child(2),
+    .tab-view.liquid-enter .tasks-stack > *:nth-child(2),
+    .tab-view.liquid-enter .report-stack > *:nth-child(2),
+    .tab-view.liquid-enter .settings-stack > *:nth-child(2) { animation-delay: 0.07s; }
+    .tab-view.liquid-enter .home-stack > *:nth-child(3),
+    .tab-view.liquid-enter .tasks-stack > *:nth-child(3),
+    .tab-view.liquid-enter .report-stack > *:nth-child(3),
+    .tab-view.liquid-enter .settings-stack > *:nth-child(3) { animation-delay: 0.12s; }
+    .tab-view.liquid-enter .report-stack > *:nth-child(4),
+    .tab-view.liquid-enter .settings-stack > *:nth-child(4) { animation-delay: 0.16s; }
+    .tab-view.liquid-enter .report-stack > *:nth-child(n+5) { animation-delay: 0.20s; }
+
+    /* Specular glass light sweep across cards during entrance */
+    .tab-view.liquid-enter .hud-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--glass-card-sheen);
+      transform: translateX(-120%) skewX(-14deg);
+      pointer-events: none;
+      animation: cardGlassSheen 0.78s var(--ease-out) 0.08s both;
+      z-index: 2;
+    }
+    .tab-view.liquid-enter .hud-card.brackets::after {
+      /* Preserve corner brackets on .brackets cards — use inner overlay instead */
+      content: "";
+      position: absolute;
+      inset: auto 10px 10px auto;
+      width: 14px;
+      height: 14px;
+      border-radius: 0 0 5px 0;
+      background: none;
+      transform: none;
+      animation: none;
+      z-index: auto;
+    }
+
+    @keyframes liquidExit {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px) saturate(100%);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(var(--slide-dir) * -20px), -4px, 0) scale(0.965);
+        filter: blur(12px) saturate(150%);
+      }
+    }
+
+    @keyframes liquidEnter {
+      0% {
+        opacity: 0;
+        transform: translate3d(calc(var(--slide-dir) * 26px), 10px, 0) scale(0.968);
+        filter: blur(14px) saturate(165%);
+      }
+      55% {
+        opacity: 1;
+        filter: blur(2px) saturate(120%);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px) saturate(100%);
+      }
+    }
+
+    @keyframes liquidCardIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes cardGlassSheen {
+      0% { transform: translateX(-125%) skewX(-16deg); opacity: 0; }
+      28% { opacity: 0.9; }
+      100% { transform: translateX(135%) skewX(-16deg); opacity: 0; }
+    }
 
     @keyframes viewIn {
       from { opacity: 0; transform: translateY(12px) scale(0.99); }
@@ -1600,7 +1745,7 @@
     }
 
     /* ============================================================
-       FLOATING BOTTOM NAVIGATION DOCK
+       FLOATING BOTTOM NAVIGATION DOCK (LIQUID GLASS)
        ============================================================ */
     .bottom-dock {
       position: fixed;
@@ -1610,54 +1755,98 @@
       width: min(calc(100% - 24px), 520px);
       height: var(--dock-height);
       padding: 7px;
-      border-radius: 22px;
+      border-radius: 24px;
       background: var(--dock-bg);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid var(--border);
-      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--glass-rim);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-rim);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       z-index: 40;
+      overflow: hidden;
+    }
+
+    .dock-liquid-pill {
+      position: absolute;
+      top: 7px;
+      bottom: 7px;
+      left: 7px;
+      width: calc((100% - 26px) / 4);
+      border-radius: 17px;
+      background: var(--dock-pill-bg);
+      border: 1px solid var(--glass-rim-accent);
+      box-shadow: var(--dock-pill-shadow);
+      backdrop-filter: blur(18px) saturate(200%);
+      -webkit-backdrop-filter: blur(18px) saturate(200%);
+      pointer-events: none;
+      z-index: 0;
+      transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+      transition: transform 0.52s cubic-bezier(0.34, 1.38, 0.48, 1), opacity 0.25s ease;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .dock-liquid-pill::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 3px;
+      border-radius: 0 0 6px 6px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .dock-liquid-pill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 22%, rgba(255, 255, 255, 0.30) 48%, transparent 72%);
+      transform: translateX(-110%);
+      pointer-events: none;
+    }
+    .dock-liquid-pill.stretching::after {
+      animation: pillSpecular 0.52s var(--ease-out) both;
+    }
+    @keyframes pillSpecular {
+      0% { transform: translateX(-120%); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateX(120%); opacity: 0; }
     }
 
     .dock-btn {
       position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      border-radius: 15px;
+      border-radius: 17px;
       color: var(--text-muted);
       font-family: var(--font-display);
       font-size: 0.64rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      transition: all 0.24s var(--ease-out);
+      transition: color 0.26s var(--ease-out), transform 0.22s var(--ease-spring);
       min-height: 52px;
     }
     .dock-btn svg {
       width: 21px;
       height: 21px;
-      transition: transform 0.24s var(--ease-spring);
+      transition: transform 0.32s var(--ease-spring), filter 0.28s ease;
     }
     .dock-btn:hover { color: var(--text); }
+    .dock-btn:active { transform: scale(0.92); }
     .dock-btn.active {
       color: var(--accent);
-      background: var(--accent-soft);
     }
-    .dock-btn.active svg { transform: translateY(-2px) scale(1.08); }
-    .dock-btn.active::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      width: 26px;
-      height: 3px;
-      border-radius: 0 0 4px 4px;
-      background: var(--accent);
+    .dock-btn.active svg {
+      transform: translateY(-2px) scale(1.1);
+      filter: drop-shadow(0 0 8px var(--glass-caustic));
     }
 
     /* ============================================================
@@ -1766,14 +1955,435 @@
       from { transform: translate(0, 0) scale(1); opacity: 1; }
       to { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
     }
+    /* ============================================================
+       INITIAL APP BOOT PRELOADER (LIQUID GLASS)
+       ============================================================ */
+    .app-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background: var(--preloader-bg);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      transition: opacity 0.56s var(--ease-out), transform 0.62s var(--ease-out), filter 0.52s var(--ease-out), visibility 0.62s;
+      overflow: hidden;
+    }
+    .app-preloader::before {
+      content: "";
+      position: absolute;
+      width: min(76vw, 420px);
+      height: min(76vw, 420px);
+      border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+      background: radial-gradient(circle at 32% 28%, var(--glass-caustic) 0%, transparent 66%);
+      filter: blur(36px);
+      animation: liquidBlobMorph 6.5s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .app-preloader.is-done {
+      opacity: 0;
+      transform: scale(1.06);
+      filter: blur(18px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader-orb-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      z-index: 1;
+    }
+    .preloader-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-right-color: var(--glass-rim-accent);
+      animation: orbSpin 1.35s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+      box-shadow: 0 0 26px -6px var(--glass-caustic);
+    }
+    .preloader-ring-inner {
+      position: absolute;
+      inset: 11px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--glass-rim-accent);
+      opacity: 0.6;
+      animation: orbSpinRev 3.2s linear infinite;
+    }
+    .preloader-glass-core {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 44% 56% 52% 48% / 49% 43% 57% 51%;
+      background: var(--dock-pill-bg);
+      border: 1px solid var(--glass-rim);
+      box-shadow: var(--dock-pill-shadow), 0 0 32px -4px var(--glass-caustic);
+      backdrop-filter: blur(20px) saturate(200%);
+      -webkit-backdrop-filter: blur(20px) saturate(200%);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      animation: liquidBlobMorph 4s ease-in-out infinite alternate, coreBreath 2s ease-in-out infinite;
+      overflow: hidden;
+    }
+    .preloader-glass-core::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--glass-sheen);
+      animation: coreSheenSweep 2.1s var(--ease-out) infinite;
+      pointer-events: none;
+    }
+    .preloader-glass-core svg {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 0 10px var(--glass-caustic));
+    }
+
+    .preloader-brand {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .preloader-title {
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin: 0;
+    }
+    .preloader-bar {
+      width: 176px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+    .preloader-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--info), var(--accent));
+      box-shadow: 0 0 14px var(--accent);
+      transition: width 0.38s var(--ease-out);
+    }
+    .preloader-status {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      min-height: 1.2em;
+    }
+
+    /* Initial app-shell reveal when preloader exits */
+    .app-shell.app-booting {
+      opacity: 0;
+      transform: scale(0.975) translateY(10px);
+      filter: blur(8px);
+    }
+    .app-shell.app-ready {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      filter: blur(0);
+      transition: opacity 0.62s var(--ease-out), transform 0.68s var(--ease-out), filter 0.56s var(--ease-out);
+    }
+
+    /* ============================================================
+       TAB / PAGE LIQUID GLASS TRANSITION & PRE-LOAD VEIL
+       ============================================================ */
+    .tab-glass-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      overflow: hidden;
+      --sweep-dir: 1;
+    }
+    .tab-glass-veil.is-active {
+      visibility: visible;
+      animation: veilLifecycle 0.52s var(--ease-out) forwards;
+    }
+
+    /* Frosted refraction sheet */
+    .glass-backdrop-layer {
+      position: absolute;
+      inset: 0;
+      background: var(--glass-veil);
+      backdrop-filter: blur(18px) saturate(185%);
+      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      opacity: 0;
+    }
+    .tab-glass-veil.is-active .glass-backdrop-layer {
+      animation: glassFrostPulse 0.52s var(--ease-out) forwards;
+    }
+
+    /* Directional liquid glass wave sheen sweeping across screen */
+    .glass-wave-ribbon {
+      position: absolute;
+      top: -12%;
+      bottom: -12%;
+      left: -55%;
+      width: 110%;
+      background: var(--glass-sheen);
+      transform: translate3d(calc(var(--sweep-dir) * -100%), 0, 0) skewX(calc(var(--sweep-dir) * -14deg));
+      filter: blur(6px);
+      will-change: transform, opacity;
+    }
+    .tab-glass-veil.is-active .glass-wave-ribbon {
+      animation: glassWaveSweep 0.52s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+    }
+
+    /* Soft liquid caustic bubble drifting with direction */
+    .glass-caustic-orb {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      width: min(74vw, 390px);
+      height: min(74vw, 390px);
+      margin-left: calc(min(74vw, 390px) / -2);
+      margin-top: calc(min(74vw, 390px) / -2);
+      border-radius: 44% 56% 62% 38% / 40% 48% 52% 60%;
+      background: radial-gradient(circle at 38% 35%, var(--glass-caustic) 0%, transparent 64%);
+      filter: blur(28px);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .tab-glass-veil.is-active .glass-caustic-orb {
+      animation: causticDrift 0.52s var(--ease-out) forwards;
+    }
+
+    /* Centered compact liquid-glass pre-load indicator before tab settles */
+    .glass-preload-pill {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.86);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px 11px 13px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      border: 1px solid var(--glass-rim);
+      box-shadow: var(--dock-pill-shadow), 0 18px 40px -12px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .tab-glass-veil.is-active .glass-preload-pill {
+      animation: preloadPillPop 0.50s var(--ease-out) forwards;
+    }
+
+    .mini-liquid-spinner {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-right-color: var(--glass-rim-accent);
+      animation: orbSpin 0.68s linear infinite;
+      flex-shrink: 0;
+    }
+    .mini-liquid-spinner::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.72;
+      animation: dotPulse 0.72s ease-in-out infinite alternate;
+    }
+    .preload-pill-text {
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Sub-view liquid pulse (Report Daily/Monthly & Task date/filter shifts) */
+    .liquid-sub-pulse {
+      animation: subViewLiquid 0.38s var(--ease-out) both;
+    }
+    @keyframes subViewLiquid {
+      0% { opacity: 0.35; transform: translate3d(0, 8px, 0) scale(0.988); filter: blur(6px); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+    }
+
+    /* Keyframes */
+    @keyframes orbSpin { to { transform: rotate(360deg); } }
+    @keyframes orbSpinRev { to { transform: rotate(-360deg); } }
+    @keyframes dotPulse {
+      from { transform: scale(0.65); opacity: 0.45; }
+      to { transform: scale(1.05); opacity: 0.95; }
+    }
+    @keyframes liquidBlobMorph {
+      0% { border-radius: 44% 56% 52% 48% / 49% 43% 57% 51%; }
+      50% { border-radius: 56% 44% 43% 57% / 42% 58% 42% 58%; }
+      100% { border-radius: 48% 52% 60% 40% / 55% 40% 60% 45%; }
+    }
+    @keyframes coreBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+    @keyframes coreSheenSweep {
+      0% { transform: translateX(-130%) rotate(-12deg); opacity: 0; }
+      45% { opacity: 0.9; }
+      100% { transform: translateX(130%) rotate(-12deg); opacity: 0; }
+    }
+    @keyframes veilLifecycle {
+      0% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes glassFrostPulse {
+      0% { opacity: 0; }
+      30% { opacity: 0.92; }
+      58% { opacity: 0.65; }
+      100% { opacity: 0; }
+    }
+    @keyframes glassWaveSweep {
+      0% {
+        opacity: 0;
+        transform: translate3d(calc(var(--sweep-dir) * -80%), 0, 0) skewX(calc(var(--sweep-dir) * -14deg));
+      }
+      28% { opacity: 1; }
+      72% { opacity: 0.9; }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(var(--sweep-dir) * 145%), 0, 0) skewX(calc(var(--sweep-dir) * -14deg));
+      }
+    }
+    @keyframes causticDrift {
+      0% {
+        opacity: 0;
+        transform: translate3d(calc(var(--sweep-dir) * -60px), 10px, 0) scale(0.76);
+      }
+      42% { opacity: 0.95; }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(var(--sweep-dir) * 70px), -12px, 0) scale(1.22);
+      }
+    }
+    @keyframes preloadPillPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -44%) scale(0.84);
+        filter: blur(6px);
+      }
+      26% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.02);
+        filter: blur(0px);
+      }
+      62% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -56%) scale(0.92);
+        filter: blur(6px);
+      }
+    }
+
+    /* Respect FX Off toggle & Reduced Motion */
+    html[data-fx="off"] .tab-glass-veil,
+    html[data-fx="off"] .tab-view.liquid-enter .hud-card::after {
+      display: none !important;
+      animation: none !important;
+    }
+    html[data-fx="off"] .tab-view.liquid-exit {
+      animation: none !important;
+      display: none !important;
+    }
+    html[data-fx="off"] .tab-view.liquid-enter {
+      animation: fadeIn 0.16s ease both !important;
+    }
+    html[data-fx="off"] .tab-view.liquid-enter .hud-card {
+      animation: none !important;
+    }
+    html[data-fx="off"] .dock-liquid-pill {
+      transition: transform 0.2s ease !important;
+    }
+    html[data-fx="off"] .dock-liquid-pill::after {
+      display: none !important;
+    }
+    html[data-fx="off"] .liquid-sub-pulse {
+      animation: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-preloader, .tab-glass-veil, .tab-view.liquid-enter,
+      .tab-view.liquid-exit, .tab-view.liquid-enter .hud-card,
+      .dock-liquid-pill, .liquid-sub-pulse {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- ==================== LIQUID GLASS BOOT PRELOADER ==================== -->
+  <div class="app-preloader" id="appPreloader" role="status" aria-live="polite" aria-label="Loading NEXUS Habit Tracker">
+    <div class="preloader-orb-wrap" aria-hidden="true">
+      <div class="preloader-ring-outer"></div>
+      <div class="preloader-ring-inner"></div>
+      <div class="preloader-glass-core">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </div>
+    </div>
+    <div class="preloader-brand">
+      <div class="preloader-title">NEXUS</div>
+      <div class="preloader-bar"><div class="preloader-bar-fill" id="preloaderFill"></div></div>
+      <div class="preloader-status" id="preloaderStatus">INITIALIZING CORE</div>
+    </div>
+  </div>
+
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <div class="app-shell">
+  <div class="app-shell app-booting" id="appShell">
+    <!-- ==================== TAB LIQUID GLASS TRANSITION VEIL ==================== -->
+    <div class="tab-glass-veil" id="tabGlassVeil" aria-hidden="true">
+      <div class="glass-backdrop-layer"></div>
+      <div class="glass-caustic-orb"></div>
+      <div class="glass-wave-ribbon"></div>
+      <div class="glass-preload-pill">
+        <span class="mini-liquid-spinner"></span>
+        <span class="preload-pill-text" id="preloadPillText">LOADING</span>
+      </div>
+    </div>
+
     <!-- ==================== TOP HUD BAR ==================== -->
     <header class="topbar">
       <div class="brand">
@@ -2258,6 +2868,7 @@
 
   <!-- ==================== FLOATING 4-TAB BOTTOM DOCK ==================== -->
   <nav class="bottom-dock" aria-label="Primary navigation">
+    <span class="dock-liquid-pill" id="dockLiquidPill" aria-hidden="true"></span>
     <button type="button" class="dock-btn active" data-tab="home" aria-label="Home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"></path></svg>
       <span>Home</span>
@@ -2706,16 +3317,145 @@
       }
 
       /* ============================================================
-         NAVIGATION
+         NAVIGATION & LIQUID GLASS TRANSITION ENGINE
          ============================================================ */
-      function switchTab(tab) {
-        activeTab = tab;
-        document.querySelectorAll(".tab-view").forEach(el => el.classList.toggle("active", el.id === `tab-${tab}`));
-        document.querySelectorAll(".dock-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      const TAB_ORDER = ["home", "tasks", "report", "settings"];
+      const TAB_LABELS = {
+        home: "LOADING HOME",
+        tasks: "LOADING TASKS",
+        report: "LOADING REPORT",
+        settings: "LOADING SETTINGS"
+      };
+      let tabSwapTimer = null;
+      let tabEnterCleanTimer = null;
+      let veilCleanTimer = null;
+      let pillAnimTimer = null;
+
+      function prefersReducedMotion() {
+        return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      function updateDockPill(tab, animate) {
+        const pill = document.getElementById("dockLiquidPill");
+        const dock = pill?.parentElement;
+        const btn = dock?.querySelector(`.dock-btn[data-tab="${tab}"]`);
+        if (!pill || !dock || !btn) return;
+        const offsetX = btn.offsetLeft - 7;
+        pill.style.width = `${btn.offsetWidth}px`;
+        if (!animate) {
+          const prevTransition = pill.style.transition;
+          pill.style.transition = "none";
+          pill.style.transform = `translate3d(${offsetX}px, 0, 0)`;
+          void pill.offsetWidth;
+          pill.style.transition = prevTransition || "";
+          return;
+        }
+        pill.style.transform = `translate3d(${offsetX}px, 0, 0)`;
+        if (pillAnimTimer) clearTimeout(pillAnimTimer);
+        pill.classList.remove("stretching");
+        void pill.offsetWidth;
+        pill.classList.add("stretching");
+        pillAnimTimer = setTimeout(() => pill.classList.remove("stretching"), 540);
+      }
+
+      function pulseLiquid(el) {
+        if (!el || !state.settings.effects || prefersReducedMotion()) return;
+        el.classList.remove("liquid-sub-pulse");
+        void el.offsetWidth;
+        el.classList.add("liquid-sub-pulse");
+      }
+
+      function renderTabContent(tab) {
         if (tab === "report") renderReports();
         if (tab === "tasks") renderTasks();
         if (tab === "home") renderHome();
+      }
+
+      function switchTab(tab, opts) {
+        if (!TAB_ORDER.includes(tab)) return;
+        const force = opts && opts.force;
+        if (tab === activeTab && !force) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        const oldTab = activeTab;
+        const oldIdx = TAB_ORDER.indexOf(oldTab);
+        const newIdx = TAB_ORDER.indexOf(tab);
+        const dir = newIdx >= oldIdx ? 1 : -1;
+
+        // Clear any in-flight transition timers for crisp rapid-tap response
+        if (tabSwapTimer) { clearTimeout(tabSwapTimer); tabSwapTimer = null; }
+        if (tabEnterCleanTimer) { clearTimeout(tabEnterCleanTimer); tabEnterCleanTimer = null; }
+        if (veilCleanTimer) { clearTimeout(veilCleanTimer); veilCleanTimer = null; }
+
+        // Instant dock visual update + gliding liquid pill
+        document.querySelectorAll(".dock-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+        updateDockPill(tab, true);
+
+        const useLiquidFX = state.settings.effects && !prefersReducedMotion() && !force;
+        const allViews = document.querySelectorAll(".tab-view");
+        const oldView = document.getElementById(`tab-${oldTab}`);
+        const newView = document.getElementById(`tab-${tab}`);
+
+        if (!useLiquidFX) {
+          activeTab = tab;
+          allViews.forEach(el => {
+            el.classList.remove("liquid-exit", "liquid-enter");
+            el.classList.toggle("active", el === newView);
+          });
+          if (newView && !force) {
+            newView.style.setProperty("--slide-dir", String(dir));
+            newView.classList.add("liquid-enter");
+            tabEnterCleanTimer = setTimeout(() => newView.classList.remove("liquid-enter"), 240);
+          }
+          window.scrollTo({ top: 0, behavior: "auto" });
+          renderTabContent(tab);
+          return;
+        }
+
+        // 1. Trigger Liquid Glass pre-load veil & wave sweep BEFORE new page content reveals
+        const veil = document.getElementById("tabGlassVeil");
+        const pillText = document.getElementById("preloadPillText");
+        if (veil) {
+          if (pillText) pillText.textContent = TAB_LABELS[tab] || "LOADING";
+          veil.style.setProperty("--sweep-dir", String(dir));
+          veil.classList.remove("is-active");
+          void veil.offsetWidth;
+          veil.classList.add("is-active");
+          veilCleanTimer = setTimeout(() => {
+            veil.classList.remove("is-active");
+            veilCleanTimer = null;
+          }, 560);
+        }
+
+        // 2. Smoothly melt/blur out outgoing view
+        allViews.forEach(el => {
+          el.classList.remove("liquid-enter", "liquid-exit");
+          if (el !== oldView) el.classList.remove("active");
+        });
+        if (oldView) {
+          oldView.style.setProperty("--slide-dir", String(dir));
+          oldView.classList.add("active", "liquid-exit");
+        }
+
+        // 3. Swap, render, and crystallize incoming view as the glass wave peaks
+        tabSwapTimer = setTimeout(() => {
+          tabSwapTimer = null;
+          activeTab = tab;
+          allViews.forEach(el => el.classList.remove("active", "liquid-exit", "liquid-enter"));
+          window.scrollTo({ top: 0, behavior: "auto" });
+          renderTabContent(tab);
+          if (newView) {
+            newView.style.setProperty("--slide-dir", String(dir));
+            void newView.offsetWidth;
+            newView.classList.add("active", "liquid-enter");
+            tabEnterCleanTimer = setTimeout(() => {
+              newView.classList.remove("liquid-enter");
+              tabEnterCleanTimer = null;
+            }, 860);
+          }
+        }, 190);
       }
       window.switchTab = switchTab;
 
@@ -3484,8 +4224,10 @@
       // Reports controls
       document.querySelectorAll(".mode-btn").forEach(btn => {
         btn.addEventListener("click", () => {
+          if (reportMode === btn.dataset.mode) return;
           reportMode = btn.dataset.mode;
           renderReports();
+          document.querySelectorAll("#tab-report .report-stack > *:not(.report-controls)").forEach(el => pulseLiquid(el));
         });
       });
       document.getElementById("reportPrevBtn").addEventListener("click", () => {
@@ -3602,11 +4344,51 @@
         });
       });
 
-      window.addEventListener("resize", initCanvas);
+      window.addEventListener("resize", () => {
+        initCanvas();
+        updateDockPill(activeTab, false);
+      });
 
       /* ============================================================
-         BOOT SEQUENCE
+         LIQUID GLASS BOOT PRELOADER & STARTUP SEQUENCE
          ============================================================ */
+      function runBootPreloader(onReveal) {
+        const preloader = document.getElementById("appPreloader");
+        const fill = document.getElementById("preloaderFill");
+        const status = document.getElementById("preloaderStatus");
+        const shell = document.getElementById("appShell");
+
+        const finishBoot = () => {
+          if (preloader) preloader.classList.add("is-done");
+          if (shell) {
+            shell.classList.remove("app-booting");
+            shell.classList.add("app-ready");
+            setTimeout(() => shell.classList.remove("app-ready"), 720);
+          }
+          if (typeof onReveal === "function") onReveal();
+        };
+
+        if (!preloader || !state.settings.effects || prefersReducedMotion()) {
+          if (fill) fill.style.width = "100%";
+          setTimeout(finishBoot, 100);
+          return;
+        }
+
+        requestAnimationFrame(() => {
+          if (fill) fill.style.width = "38%";
+          if (status) status.textContent = "SYNCING HABITS";
+        });
+        setTimeout(() => {
+          if (fill) fill.style.width = "76%";
+          if (status) status.textContent = "WARMING LIQUID HUD";
+        }, 320);
+        setTimeout(() => {
+          if (fill) fill.style.width = "100%";
+          if (status) status.textContent = "SYSTEM READY";
+        }, 680);
+        setTimeout(finishBoot, 920);
+      }
+
       applySettings();
       updateClock();
       setInterval(updateClock, 1000);
@@ -3614,6 +4396,19 @@
       animateCanvas();
       pickNewQuote(); // Always shows a NEW motivational quote every open!
       renderHome();
+      updateDockPill(activeTab, false);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => updateDockPill(activeTab, false)).catch(() => {});
+      }
+      runBootPreloader(() => {
+        updateDockPill(activeTab, false);
+        const homeView = document.getElementById("tab-home");
+        if (homeView && state.settings.effects && !prefersReducedMotion()) {
+          homeView.style.setProperty("--slide-dir", "1");
+          homeView.classList.add("liquid-enter");
+          setTimeout(() => homeView.classList.remove("liquid-enter"), 860);
+        }
+      });
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
       }
