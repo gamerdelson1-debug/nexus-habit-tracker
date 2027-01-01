@@ -1,4 +1,4 @@
-const CACHE_NAME = "nexus-habit-os-v4";
+const CACHE_NAME = "nexus-habit-os-v5";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {

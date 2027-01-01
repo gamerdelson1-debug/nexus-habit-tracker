@@ -4,8 +4,8 @@
   "description": "Aesthetic sci-fi habit tracker with daily motivational quotes, date-wise tasks, and detailed daily/monthly graphs.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#040812",
-  "theme_color": "#040812",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
   "orientation": "portrait-primary",
   "icons": [
     {
