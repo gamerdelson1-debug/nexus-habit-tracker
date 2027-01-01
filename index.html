@@ -1821,7 +1821,7 @@
                 <span class="pulse-dot" style="background: var(--accent);"></span>
                 DAILY TRANSMISSION
               </span>
-              <span class="quote-index" id="quoteIndex">01 / 32</span>
+              <span class="quote-index" id="quoteIndex">01 / 50</span>
             </div>
             <p class="quote-text" id="quoteText">Initializing motivational uplink...</p>
             <div class="quote-footer">
@@ -2341,41 +2341,59 @@
       "use strict";
 
       /* ============================================================
-         QUOTES LIBRARY (32 unique motivational transmissions)
+         QUOTES LIBRARY (50 unique Hinglish motivational transmissions)
          ============================================================ */
       const QUOTES = [
-        { text: "Discipline is the quiet engine that carries you long after motivation fades.", author: "NEXUS CORE", tag: "DISCIPLINE" },
-        { text: "Every completed habit casts a vote for the stronger version of you.", author: "JAMES CLEAR", tag: "IDENTITY" },
-        { text: "Do it tired, do it slowly, do it imperfectly—just keep the signal alive.", author: "NEXUS PROTOCOL", tag: "CONSISTENCY" },
-        { text: "Your future self is watching what you choose to do with the next sixty minutes.", author: "FUTURE LOG", tag: "FOCUS" },
-        { text: "Small daily upgrades beat massive one-day bursts every single time.", author: "MOMENTUM LAB", tag: "MOMENTUM" },
-        { text: "Success is nothing more than a few simple disciplines practiced every day.", author: "JIM ROHN", tag: "MASTERY" },
-        { text: "You don't need more time. You need fewer distractions and clearer intent.", author: "ORBITAL BRIEF", tag: "CLARITY" },
-        { text: "Action cures doubt faster than thinking ever will.", author: "COMMAND LINE", tag: "EXECUTION" },
-        { text: "Win the morning routine and the entire day shifts into your orbit.", author: "SOLAR BRIEF", tag: "MORNING" },
-        { text: "A one percent upgrade every day builds an unrecognizable life in a year.", author: "COMPOUND LAW", tag: "GROWTH" },
-        { text: "Comfort is a slow leak. Challenge is where your real capacity expands.", author: "IRON SIGNAL", tag: "GRIT" },
-        { text: "Never miss twice. A single leave is human; the comeback defines your streak.", author: "STREAK ENGINE", tag: "RESILIENCE" },
-        { text: "Energy follows focus. Guard your attention like your rarest fuel.", author: "AETHER NOTES", tag: "ENERGY" },
-        { text: "Start before you feel ready. Readiness is built inside the work.", author: "LAUNCH SEQUENCE", tag: "COURAGE" },
-        { text: "Your routine is your blueprint. Design it deliberately or drift by default.", author: "SYSTEM ARCH", tag: "SYSTEMS" },
-        { text: "Progress isn't always loud. Quiet effort compounds in the dark.", author: "DEEP SPACE", tag: "PATIENCE" },
-        { text: "One focused hour without your phone is worth four distracted hours.", author: "NEURAL LOCK", tag: "DEEP WORK" },
-        { text: "Respect your own promises. Self-trust is the ultimate superpower.", author: "PRIME DIRECTIVE", tag: "INTEGRITY" },
-        { text: "Hard choices today create easy mornings tomorrow.", author: "CHRONO LOG", tag: "VISION" },
-        { text: "Momentum hates zero. Even a five-minute rep keeps the streak burning.", author: "KINETIC LAW", tag: "START SMALL" },
-        { text: "Stop waiting for a perfect Monday. Today's date is already enough.", author: "EPOCH ZERO", tag: "NOW" },
-        { text: "What you track improves. What you honor becomes permanent.", author: "TELEMETRY LAW", tag: "AWARENESS" },
-        { text: "Rest when you plan to, not because you broke down—balance sustains power.", author: "CORE BALANCE", tag: "RECOVERY" },
-        { text: "Excellence is a habit, not an event. Repeat the standard daily.", author: "ARISTOTLE", tag: "EXCELLENCE" },
-        { text: "Keep your eyes on the next brick, not the whole skyscraper.", author: "FIELD MANUAL", tag: "PRECISION" },
-        { text: "Every excuse shrinks the moment you step into action.", author: "VECTOR ONE", tag: "DRIVE" },
-        { text: "Train your mind like a machine: clear input, clean execution, steady output.", author: "SYNTH MIND", tag: "MINDSET" },
-        { text: "Today's effort is tomorrow's confidence.", author: "SOLARIS", tag: "CONFIDENCE" },
-        { text: "Fall in love with the daily grind and results become inevitable.", author: "ORBITAL", tag: "PROCESS" },
-        { text: "Show up on the days nobody is clapping. Those reps carry double weight.", author: "DARK SECTOR", tag: "CHARACTER" },
-        { text: "You are always one focused streak away from a totally different trajectory.", author: "NEXUS AI", tag: "TRAJECTORY" },
-        { text: "Build habits so automatic that quitting feels harder than continuing.", author: "APEX PROTOCOL", tag: "MASTERY" }
+        { text: "Motivation aati-jaati rehti hai, par discipline roz jeet dilata hai.", author: "NEXUS CORE", tag: "DISCIPLINE" },
+        { text: "Har chhota completed task tumhare better version ko ek vote deta hai.", author: "DAILY LAW", tag: "IDENTITY" },
+        { text: "Thak gaye ho toh dheere chalo, par aaj ka signal band mat karo.", author: "NEXUS PROTOCOL", tag: "CONSISTENCY" },
+        { text: "Agle 60 minute ka tumhara faisla tumhara kal ka confidence banayega.", author: "FUTURE LOG", tag: "FOCUS" },
+        { text: "Ek din mein hero banne se better hai, roz 1% upgrade hona.", author: "MOMENTUM LAB", tag: "GROWTH" },
+        { text: "Kamyabi koi jaadu nahi, roz ki chhoti aadaton ka result hai.", author: "PRIME SIGNAL", tag: "MASTERY" },
+        { text: "Time ki kami nahi hai, bas distraction kam aur clarity zyada chahiye.", author: "ORBITAL BRIEF", tag: "CLARITY" },
+        { text: "Sochne se darr badhta hai, shuru karne se raasta khulta hai.", author: "COMMAND LINE", tag: "ACTION" },
+        { text: "Subah ke pehle 1 ghante ko jeet liya, toh poora din tumhara.", author: "SOLAR BRIEF", tag: "MORNING" },
+        { text: "Roz thoda behtar bano—ek saal mein khud ko pehchaan nahi paoge.", author: "COMPOUND LAW", tag: "UPGRADE" },
+        { text: "Comfort zone meetha lagta hai, par growth hamesha effort maangti hai.", author: "IRON SIGNAL", tag: "GRIT" },
+        { text: "Ek din miss hona normal hai, par lagatar do din kabhi miss mat karo.", author: "STREAK ENGINE", tag: "RESILIENCE" },
+        { text: "Jahan dhyan jaata hai, wahin energy jaati hai—focus sahi jagah rakho.", author: "AETHER NOTES", tag: "ENERGY" },
+        { text: "Ready hone ka wait mat karo, kaam shuru karke hi ready bana jaata hai.", author: "LAUNCH CODE", tag: "COURAGE" },
+        { text: "Routine sahi hai toh result apne aap track par aa jaate hain.", author: "SYSTEM ARCH", tag: "SYSTEMS" },
+        { text: "Badi jeet hamesha chupchap ki gayi roz ki mehnat se banti hai.", author: "DEEP SPACE", tag: "PATIENCE" },
+        { text: "Phone door rakh kar kiya gaya 1 ghanta, 4 bhatke ghanton se bhaari hai.", author: "NEURAL LOCK", tag: "DEEP WORK" },
+        { text: "Khud se kiya hua vaada nibhao—self-trust sabse badi taqat hai.", author: "PRIME RULE", tag: "INTEGRITY" },
+        { text: "Aaj ke mushkil choices, kal ki sukoon bhari subah banate hain.", author: "CHRONO LOG", tag: "VISION" },
+        { text: "Zero se better 5 minute bhi hain—bas streak tootne mat do.", author: "KINETIC LAW", tag: "MOMENTUM" },
+        { text: "Perfect Monday ka wait band karo, aaj ki date hi sabse sahi hai.", author: "EPOCH ZERO", tag: "START NOW" },
+        { text: "Jo track hota hai wahi improve hota hai, jo nibhta hai wahi aadat banta hai.", author: "TELEMETRY", tag: "AWARENESS" },
+        { text: "Plan karke rest lo, haar kar nahi—balance hi lambi race jitwata hai.", author: "CORE BALANCE", tag: "RECOVERY" },
+        { text: "Excellence koi event nahi, roz dohrane wala ek standard hai.", author: "APEX NOTE", tag: "EXCELLENCE" },
+        { text: "Poori building dekh kar ghabrao mat, bas agli ek eent sahi rakho.", author: "FIELD MANUAL", tag: "PRECISION" },
+        { text: "Bahana tab tak bada lagta hai, jab tak pehla kadam nahi uthate.", author: "VECTOR ONE", tag: "DRIVE" },
+        { text: "Dimaag ko machine ki tarah train karo: clear input, clean action, solid output.", author: "SYNTH MIND", tag: "MINDSET" },
+        { text: "Aaj ki imaandaar mehnat, kal ka asli confidence banegi.", author: "SOLARIS", tag: "CONFIDENCE" },
+        { text: "Process se pyaar kar lo, phir result sirf time ki baat hoti hai.", author: "ORBITAL", tag: "PROCESS" },
+        { text: "Jab koi nahi dekh raha hota, tab ki gayi mehnat double kaam karti hai.", author: "DARK SECTOR", tag: "CHARACTER" },
+        { text: "Bas ek solid streak tumhari poori kahani badal sakti hai.", author: "NEXUS AI", tag: "TRAJECTORY" },
+        { text: "Aadatein itni strong banao ki rukna mushkil aur chalna easy lage.", author: "APEX PROTOCOL", tag: "HABITS" },
+        { text: "Neend se jaagna aasaan hai, par aalas se jaagna asli win hai.", author: "DAWN UNIT", tag: "WILLPOWER" },
+        { text: "Comparison chhod do, kal ke khud se race lagao.", author: "MIRROR LOG", tag: "SELF RACE" },
+        { text: "Kam bolna aur zyada karke dikhana—sabse loud attitude hai.", author: "SILENT MODE", tag: "EXECUTION" },
+        { text: "Sapne dekhne se neend aati hai, plan follow karne se life badalti hai.", author: "PLANNER OS", tag: "STRATEGY" },
+        { text: "Har cheez ek saath nahi badlegi, par ek sahi aadat sab badal degi.", author: "SEED CODE", tag: "ONE STEP" },
+        { text: "Aaj ka shortcut kal ka sabse lamba chakkar ban jaata hai.", author: "TRUTH LOG", tag: "HONESTY" },
+        { text: "Tension lene se kaam nahi hota, checklist poori karne se hota hai.", author: "TASK CORE", tag: "CLARITY" },
+        { text: "Apni energy un logon aur kaamon par lagao jo tumhe upar le jayein.", author: "FILTER RULE", tag: "BOUNDARIES" },
+        { text: "Mood ka wait karoge toh pichhe reh jaoge, schedule follow karo.", author: "CLOCKWORK", tag: "SCHEDULE" },
+        { text: "Fail hona end nahi hai, ruk jaana end hai—dobara sync karo.", author: "RESET LAB", tag: "COMEBACK" },
+        { text: "Simple goals rakho, par unpe action daily lo.", author: "MINIMAL OS", tag: "SIMPLICITY" },
+        { text: "Jo kaam aaj zaroori hai, use kal ke bharose mat chhodo.", author: "PRIORITY ONE", tag: "URGENCY" },
+        { text: "Zindagi unhi ko reward deti hai jo boring days mein bhi kaam karte hain.", author: "GRIND LOG", tag: "ENDURANCE" },
+        { text: "Screen scroll karne se zindagi nahi, apna skill build karne se aage badhti hai.", author: "SKILL NODE", tag: "CRAFT" },
+        { text: "Dheere par daily chalne wala, tez aur irregular chalne wale se hamesha jeetta hai.", author: "PACE LAW", tag: "STEADY" },
+        { text: "Apne din ko design karo, warna koi aur tumhara din decide kar dega.", author: "CONTROL ROOM", tag: "OWNERSHIP" },
+        { text: "Chhote targets jeeto, bade targets khud line mein aa jayenge.", author: "TARGET OS", tag: "TARGETS" },
+        { text: "Aaj khud par kaam karo—kal duniya tumhara result khud dekhegi.", author: "NEXUS FINAL", tag: "LEVEL UP" }
       ];
 
       const STORAGE_KEY = "nexus_habit_os_v4";
