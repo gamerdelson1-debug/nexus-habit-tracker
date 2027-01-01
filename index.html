@@ -1,0 +1,3606 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-text-size="md" data-font="scifi" data-fx="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050914" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="NEXUS — Aesthetic Sci-Fi Habit Tracker with daily quotes, date-wise tasks, detailed daily and monthly reports, dark/light modes, and smooth HUD effects." />
+  <title>NEXUS — Sci-Fi Habit Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050914'/%3E%3Cpath d='M32 10L52 21.5V42.5L32 54L12 42.5V21.5L32 10Z' fill='none' stroke='%2322d3ee' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2322d3ee'/%3E%3C/svg%3E" />
+    <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       NEXUS HABIT OS v4.0 — DESIGN TOKENS & THEME SYSTEM
+       ============================================================ */
+    :root {
+      --font-scifi-display: "Orbitron", "Eurostile", "Bank Gothic", "Rajdhani", "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+      --font-scifi-body: "Rajdhani", "Space Grotesk", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      --font-clean: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --font-display: var(--font-scifi-display);
+      --font-body: var(--font-scifi-body);
+
+      --scale: 1;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dock-height: 74px;
+    }
+
+    html[data-text-size="sm"] { --scale: 0.92; }
+    html[data-text-size="md"] { --scale: 1; }
+    html[data-text-size="lg"] { --scale: 1.1; }
+
+    html[data-font="scifi"] {
+      --font-display: var(--font-scifi-display);
+      --font-body: var(--font-scifi-body);
+      --letter-display: 0.09em;
+    }
+    html[data-font="clean"] {
+      --font-display: var(--font-clean);
+      --font-body: var(--font-clean);
+      --letter-display: 0.02em;
+    }
+    html[data-font="mono"] {
+      --font-display: var(--font-mono);
+      --font-body: var(--font-mono);
+      --letter-display: 0.04em;
+    }
+
+    /* ---------- DARK THEME: COSMIC VOID HUD ---------- */
+    html[data-theme="dark"] {
+      --bg-base: #040812;
+      --bg-elev: #081122;
+      --bg-gradient: radial-gradient(ellipse 90% 60% at 15% -5%, rgba(34, 211, 238, 0.16), transparent 60%),
+                     radial-gradient(ellipse 80% 55% at 90% 10%, rgba(56, 189, 248, 0.11), transparent 55%),
+                     radial-gradient(ellipse 75% 60% at 50% 110%, rgba(56, 189, 248, 0.10), transparent 60%),
+                     linear-gradient(180deg, #040812 0%, #070d1c 50%, #040710 100%);
+      --surface: rgba(10, 19, 36, 0.72);
+      --surface-strong: rgba(12, 23, 44, 0.88);
+      --surface-soft: rgba(148, 163, 184, 0.07);
+      --surface-hover: rgba(34, 211, 238, 0.09);
+      --border: rgba(56, 189, 248, 0.18);
+      --border-strong: rgba(34, 211, 238, 0.42);
+      --text: #e6f4ff;
+      --text-secondary: #98b4d0;
+      --text-muted: #647e9b;
+
+      --accent: #22d3ee;
+      --accent-soft: rgba(34, 211, 238, 0.14);
+      --accent-glow: 0 0 22px rgba(34, 211, 238, 0.28);
+      --accent-contrast: #031520;
+
+      --done: #22d3ee;
+      --done-soft: rgba(34, 211, 238, 0.14);
+      --done-glow: 0 0 18px rgba(34, 211, 238, 0.32);
+
+      --leave: #e06c86;
+      --leave-soft: rgba(224, 108, 134, 0.15);
+      --leave-glow: 0 0 16px rgba(224, 108, 134, 0.25);
+
+      --pending: #7b93ad;
+      --pending-soft: rgba(123, 147, 173, 0.16);
+
+      --info: #38bdf8;
+      --shadow-card: 0 14px 40px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --dock-bg: rgba(7, 13, 28, 0.82);
+      --grid-line: rgba(34, 211, 238, 0.05);
+      --particle-color: rgba(103, 232, 249, 0.55);
+      --scanline: rgba(34, 211, 238, 0.08);
+      --heatmap-0: rgba(148, 163, 184, 0.09);
+      --heatmap-1: rgba(34, 211, 238, 0.20);
+      --heatmap-2: rgba(34, 211, 238, 0.44);
+      --heatmap-3: rgba(34, 211, 238, 0.72);
+      --heatmap-4: #22d3ee;
+      --modal-backdrop: rgba(2, 6, 16, 0.78);
+    }
+
+    /* ---------- LIGHT THEME: ARCTIC LAB HUD ---------- */
+    html[data-theme="light"] {
+      --bg-base: #eef4fa;
+      --bg-elev: #ffffff;
+      --bg-gradient: radial-gradient(ellipse 90% 60% at 15% -5%, rgba(6, 182, 212, 0.16), transparent 60%),
+                     radial-gradient(ellipse 75% 55% at 92% 8%, rgba(14, 165, 233, 0.12), transparent 55%),
+                     radial-gradient(ellipse 75% 55% at 50% 108%, rgba(14, 165, 233, 0.12), transparent 60%),
+                     linear-gradient(180deg, #f4f8fc 0%, #e9f1f8 55%, #f0f6fb 100%);
+      --surface: rgba(255, 255, 255, 0.80);
+      --surface-strong: rgba(255, 255, 255, 0.94);
+      --surface-soft: rgba(15, 23, 42, 0.045);
+      --surface-hover: rgba(8, 145, 178, 0.08);
+      --border: rgba(8, 145, 178, 0.18);
+      --border-strong: rgba(8, 145, 178, 0.45);
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --accent: #0891b2;
+      --accent-soft: rgba(8, 145, 178, 0.11);
+      --accent-glow: 0 6px 22px rgba(8, 145, 178, 0.22);
+      --accent-contrast: #ffffff;
+
+      --done: #0891b2;
+      --done-soft: rgba(8, 145, 178, 0.12);
+      --done-glow: 0 4px 16px rgba(8, 145, 178, 0.22);
+
+      --leave: #be4b68;
+      --leave-soft: rgba(190, 75, 104, 0.11);
+      --leave-glow: 0 4px 16px rgba(190, 75, 104, 0.18);
+
+      --pending: #64748b;
+      --pending-soft: rgba(100, 116, 139, 0.14);
+
+      --info: #0284c7;
+      --shadow-card: 0 12px 30px -16px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --dock-bg: rgba(255, 255, 255, 0.86);
+      --grid-line: rgba(8, 145, 178, 0.06);
+      --particle-color: rgba(8, 145, 178, 0.32);
+      --scanline: rgba(8, 145, 178, 0.09);
+      --heatmap-0: rgba(15, 23, 42, 0.06);
+      --heatmap-1: rgba(8, 145, 178, 0.20);
+      --heatmap-2: rgba(8, 145, 178, 0.42);
+      --heatmap-3: rgba(8, 145, 178, 0.72);
+      --heatmap-4: #0891b2;
+      --modal-backdrop: rgba(15, 23, 42, 0.42);
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    
+    /* Sleek Sci-Fi Scrollbars */
+    * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      font-size: calc(15px * var(--scale));
+      background-color: var(--bg-base);
+      color: var(--text);
+      font-family: var(--font-body);
+      scroll-behavior: smooth;
+      transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; background: none; border: none; padding: 0; }
+    input:focus, select:focus, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ============================================================
+       SCI-FI BACKGROUND FX LAYER
+       ============================================================ */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.4s ease;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
+      transition: opacity 0.4s ease;
+    }
+
+    html[data-fx="off"] #fxCanvas,
+    html[data-fx="off"] .bg-grid,
+    html[data-fx="off"] .scan-sweep,
+    html[data-fx="off"] .pulse-dot::after {
+      opacity: 0 !important;
+      animation: none !important;
+    }
+
+    /* ============================================================
+       APP SHELL
+       ============================================================ */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px calc(var(--dock-height) + 34px + env(safe-area-inset-bottom, 0px));
+      min-height: 100vh;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 20px 24px calc(var(--dock-height) + 42px);
+      }
+    }
+
+    /* ---------- HEADER BAR ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      flex-shrink: 0;
+      box-shadow: var(--accent-glow);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: var(--letter-display);
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-left: 2px;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pulse-dot {
+      position: relative;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .pulse-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      animation: radarPulse 2.2s infinite ease-out;
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .hud-clock {
+      text-align: right;
+      font-family: var(--font-mono);
+      line-height: 1.15;
+    }
+    .hud-clock .time {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+    }
+    .hud-clock .date {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.2s var(--ease-out);
+      flex-shrink: 0;
+    }
+    .icon-btn:hover {
+      color: var(--accent);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* ============================================================
+       TAB VIEWS & ANIMATIONS
+       ============================================================ */
+    .tab-view {
+      display: none;
+      animation: viewIn 0.36s var(--ease-out);
+    }
+    .tab-view.active { display: block; }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ============================================================
+       HUD GLASS CARDS & BRACKETS
+       ============================================================ */
+    .hud-card {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: border-color 0.25s ease, background-color 0.35s ease, transform 0.25s ease;
+    }
+
+    .hud-card.brackets::before,
+    .hud-card.brackets::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--accent);
+      border-style: solid;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .hud-card.brackets::before {
+      top: 10px; left: 10px;
+      border-width: 2px 0 0 2px;
+      border-top-left-radius: 5px;
+    }
+    .hud-card.brackets::after {
+      bottom: 10px; right: 10px;
+      border-width: 0 2px 2px 0;
+      border-bottom-right-radius: 5px;
+    }
+
+    .scan-sweep {
+      position: absolute;
+      left: 0; right: 0;
+      height: 60px;
+      top: -60px;
+      background: linear-gradient(180deg, transparent 0%, var(--scanline) 50%, transparent 100%);
+      pointer-events: none;
+      animation: sweep 6.5s infinite linear;
+    }
+    @keyframes sweep {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(420px); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: var(--letter-display);
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .section-title svg { color: var(--accent); }
+
+    .text-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: background 0.2s ease;
+    }
+    .text-link:hover { background: var(--accent-soft); }
+
+    /* ============================================================
+       TAB 1: HOME
+       ============================================================ */
+    .home-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .quote-hero {
+      padding: 24px 20px 20px;
+      border-color: var(--border-strong);
+    }
+    @media (min-width: 640px) {
+      .quote-hero { padding: 24px 26px 20px; }
+    }
+
+    .quote-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .quote-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+    }
+
+    .quote-index {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .quote-text {
+      margin: 0 0 16px;
+      font-family: var(--font-body);
+      font-size: clamp(1.22rem, 3.6vw, 1.65rem);
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text);
+      letter-spacing: 0.01em;
+      min-height: 2.3em;
+    }
+
+    .quote-text::before {
+      content: "“";
+      color: var(--accent);
+      margin-right: 4px;
+      font-family: Georgia, serif;
+    }
+    .quote-text::after {
+      content: "”";
+      color: var(--accent);
+      margin-left: 3px;
+      font-family: Georgia, serif;
+    }
+
+    .quote-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quote-author {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .quote-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-cyber {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: all 0.2s var(--ease-out);
+      white-space: nowrap;
+      min-height: 38px;
+    }
+    .btn-cyber.primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      box-shadow: var(--accent-glow);
+    }
+    .btn-cyber.primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-cyber.ghost {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-cyber.ghost:hover {
+      border-color: var(--border-strong);
+      color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .btn-cyber.danger {
+      background: var(--leave-soft);
+      color: var(--leave);
+      border: 1px solid rgba(224, 108, 134, 0.38);
+    }
+    .btn-cyber.danger:hover {
+      background: var(--leave);
+      color: #fff;
+    }
+    .btn-cyber:active { transform: scale(0.95); }
+
+    /* Telemetry Overview Grid */
+    .home-overview {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 720px) {
+      .home-overview { grid-template-columns: 270px 1fr; }
+    }
+
+    .ring-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 20px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-pct {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-lbl {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat-tile {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      transition: transform 0.2s var(--ease-out), border-color 0.2s ease;
+    }
+    .stat-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .stat-tile.done .stat-icon { background: var(--done-soft); color: var(--done); }
+    .stat-tile.leave .stat-icon { background: var(--leave-soft); color: var(--leave); }
+    .stat-tile.pending .stat-icon { background: var(--pending-soft); color: var(--pending); }
+    .stat-tile.streak .stat-icon { background: var(--accent-soft); color: var(--accent); }
+
+    .stat-val {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-tile.done .stat-val { color: var(--done); }
+    .stat-tile.leave .stat-val { color: var(--leave); }
+    .stat-tile.pending .stat-val { color: var(--pending); }
+    .stat-tile.streak .stat-val { color: var(--accent); }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Quick missions list */
+    .quick-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    /* ============================================================
+       TAB 2: TASKS
+       ============================================================ */
+    .tasks-stack { display: grid; gap: 15px; }
+
+    .date-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .date-nav-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .active-date-label {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .active-date-sub {
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .date-input-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .date-picker-input {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--text);
+      min-height: 36px;
+      cursor: pointer;
+    }
+    html[data-theme="dark"] .date-picker-input { color-scheme: dark; }
+    html[data-theme="light"] .date-picker-input { color-scheme: light; }
+
+    /* 7-day Calendar Strip */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 4px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      transition: all 0.22s var(--ease-out);
+      min-width: 0;
+    }
+    .day-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+    .day-pill.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: var(--accent-glow);
+      transform: translateY(-2px);
+    }
+    .day-pill .dow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .day-pill.selected .dow { color: var(--accent); }
+    .day-pill .dom {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .day-pill.today .dom {
+      color: var(--accent);
+    }
+    .day-dots {
+      display: flex;
+      gap: 3px;
+      min-height: 6px;
+      align-items: center;
+    }
+    .d-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+    .d-dot.done { background: var(--done); }
+    .d-dot.leave { background: var(--leave); }
+    .d-dot.pending { background: var(--pending); }
+
+    /* Quick Add Form */
+    .quick-add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .add-row {
+      display: flex;
+      gap: 9px;
+      align-items: stretch;
+    }
+    .hud-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hud-input::placeholder { color: var(--text-muted); }
+    .hud-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .add-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-group {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      box-shadow: 0 2px 10px rgba(34, 211, 238, 0.25);
+    }
+
+    .mini-select, .mini-time {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      min-height: 34px;
+    }
+    html[data-theme="dark"] .mini-time,
+    html[data-theme="dark"] .mini-select { color-scheme: dark; }
+    html[data-theme="light"] .mini-time,
+    html[data-theme="light"] .mini-select { color-scheme: light; }
+
+    /* Progress bar + Filter bar */
+    .day-progress-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .progress-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .mini-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .m-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .m-badge.done { background: var(--done-soft); color: var(--done); }
+    .m-badge.leave { background: var(--leave-soft); color: var(--leave); }
+    .m-badge.pending { background: var(--pending-soft); color: var(--pending); }
+
+    .bar-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-seg {
+      height: 100%;
+      transition: width 0.45s var(--ease-out);
+    }
+    .bar-seg.done { background: var(--done); box-shadow: 0 0 10px var(--accent-soft); }
+    .bar-seg.leave { background: var(--leave); }
+
+    .filter-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 6px 4px 2px;
+      scrollbar-width: none;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+    .filter-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Task Cards */
+    .task-list { display: grid; gap: 10px; }
+
+    .task-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: all 0.25s var(--ease-out);
+      animation: taskSlide 0.3s var(--ease-out);
+    }
+    @keyframes taskSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .task-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .task-card.is-done {
+      border-color: var(--border-strong);
+      background: linear-gradient(90deg, var(--done-soft) 0%, var(--surface-strong) 45%);
+    }
+    .task-card.is-leave {
+      border-color: rgba(224, 108, 134, 0.42);
+      background: linear-gradient(90deg, var(--leave-soft) 0%, var(--surface-strong) 45%);
+    }
+
+    .check-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: transparent;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.22s var(--ease-spring);
+    }
+    .check-orb:hover { transform: scale(1.06); }
+    .task-card.is-done .check-orb {
+      background: var(--done);
+      border-color: var(--done);
+      color: var(--accent-contrast);
+      box-shadow: var(--done-glow);
+    }
+    .task-card.is-leave .check-orb {
+      background: var(--leave);
+      border-color: var(--leave);
+      color: #fff;
+      box-shadow: var(--leave-glow);
+    }
+
+    .task-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .task-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      word-break: break-word;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .task-card.is-done .task-title {
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+    .task-card.is-leave .task-title {
+      opacity: 0.75;
+      color: var(--text-secondary);
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .tag-chip {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+    .tag-chip.daily { color: var(--accent); border-color: var(--border); background: var(--accent-soft); }
+    .tag-chip.status-leave { color: var(--leave); background: var(--leave-soft); border-color: rgba(224,108,134,0.35); }
+    .tag-chip.status-done { color: var(--done); background: var(--done-soft); border-color: var(--border-strong); }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .act-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .act-btn:hover { transform: translateY(-1px); }
+    .act-btn.leave-btn:hover,
+    .task-card.is-leave .act-btn.leave-btn {
+      background: var(--leave-soft);
+      border-color: var(--leave);
+      color: var(--leave);
+    }
+    .act-btn.edit-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .act-btn.del-btn:hover {
+      background: var(--leave-soft);
+      border-color: var(--leave);
+      color: var(--leave);
+    }
+
+    @media (max-width: 460px) {
+      .task-card { padding: 11px 11px; gap: 9px; }
+      .act-btn.leave-btn span { display: none; }
+      .act-btn { min-width: 30px; height: 30px; padding: 0 6px; }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 18px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+    .empty-state svg { color: var(--accent); opacity: 0.75; margin-bottom: 10px; }
+    .empty-state p { margin: 4px 0 14px; font-size: 0.9rem; color: var(--text-secondary); }
+
+    /* ============================================================
+       TAB 3: REPORTS & GRAPHS
+       ============================================================ */
+    .report-stack { display: grid; gap: 16px; }
+
+    .report-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .mode-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: all 0.22s var(--ease-out);
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      box-shadow: var(--accent-glow);
+    }
+
+    .period-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .period-label {
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      min-width: 136px;
+      text-align: center;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .charts-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 760px) {
+      .charts-two-col { grid-template-columns: 310px 1fr; }
+    }
+
+    .donut-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .donut-svg-wrap {
+      position: relative;
+      width: 184px;
+      height: 184px;
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-big {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .donut-small {
+      font-size: 0.72rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .legend-list {
+      width: 100%;
+      display: grid;
+      gap: 8px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+    .legend-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive Tooltip HUD */
+    .chart-tooltip-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      min-height: 36px;
+    }
+    .chart-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+    .chart-svg { display: block; width: 100%; height: auto; }
+
+    .svg-bar-group { cursor: pointer; transition: opacity 0.2s ease; }
+    .svg-bar-group:hover { opacity: 0.9; }
+    .svg-node { cursor: pointer; transition: r 0.15s ease; }
+
+    /* Category Bars */
+    .cat-list { display: grid; gap: 11px; }
+    .cat-item { display: grid; gap: 5px; }
+    .cat-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .cat-meta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Monthly Heatmap */
+    .heatmap-dow {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .heat-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--heatmap-0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .heat-cell:hover {
+      transform: scale(1.06);
+      border-color: var(--accent);
+      z-index: 2;
+    }
+    .heat-cell.empty { background: transparent; border-color: transparent; pointer-events: none; }
+    .heat-cell.lvl-1 { background: var(--heatmap-1); }
+    .heat-cell.lvl-2 { background: var(--heatmap-2); }
+    .heat-cell.lvl-3 { background: var(--heatmap-3); color: var(--accent-contrast); }
+    .heat-cell.lvl-4 { background: var(--heatmap-4); color: var(--accent-contrast); box-shadow: var(--done-glow); }
+    .heat-cell.today-cell { border: 2px solid var(--accent); }
+    .heat-leave-dot {
+      position: absolute;
+      bottom: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--leave);
+    }
+
+    /* Detailed Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 430px;
+      font-size: 0.82rem;
+    }
+    .report-table th {
+      text-align: left;
+      padding: 10px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .report-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--surface-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .report-table tr:hover td { background: var(--surface-hover); }
+    .rate-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* ============================================================
+       TAB 4: SETTINGS (Aesthetic, Clean & Minimal)
+       ============================================================ */
+    .settings-stack { display: grid; gap: 16px; }
+
+    .theme-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .theme-option {
+      position: relative;
+      text-align: left;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.24s var(--ease-out);
+    }
+    .theme-option:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .theme-option.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--accent-glow);
+    }
+    .theme-preview {
+      height: 58px;
+      border-radius: 11px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .theme-preview.dark-prev {
+      background: linear-gradient(135deg, #040812 0%, #0d1d36 100%);
+    }
+    .theme-preview.light-prev {
+      background: linear-gradient(135deg, #f8fbff 0%, #dceaf5 100%);
+    }
+    .prev-bar { height: 7px; border-radius: 4px; width: 62%; }
+    .prev-dots { display: flex; gap: 5px; }
+    .prev-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .theme-name {
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .theme-desc { font-size: 0.76rem; color: var(--text-muted); }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .setting-label h3 {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+    .setting-label p {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .text-preview-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .text-preview-title {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: var(--letter-display);
+      margin-bottom: 4px;
+    }
+    .text-preview-body {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Sci-fi Toggle Switch */
+    .switch {
+      position: relative;
+      width: 54px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      transition: background 0.25s ease;
+    }
+    .switch[aria-checked="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: var(--accent-glow);
+    }
+    .switch-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: transform 0.28s var(--ease-spring), background 0.25s ease;
+    }
+    .switch[aria-checked="true"] .switch-knob {
+      transform: translateX(24px);
+      background: var(--accent);
+    }
+
+    .data-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .about-footer {
+      text-align: center;
+      padding: 14px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       FLOATING BOTTOM NAVIGATION DOCK
+       ============================================================ */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: min(calc(100% - 24px), 520px);
+      height: var(--dock-height);
+      padding: 7px;
+      border-radius: 22px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.55), var(--accent-glow);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 40;
+    }
+
+    .dock-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 15px;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: all 0.24s var(--ease-out);
+      min-height: 52px;
+    }
+    .dock-btn svg {
+      width: 21px;
+      height: 21px;
+      transition: transform 0.24s var(--ease-spring);
+    }
+    .dock-btn:hover { color: var(--text); }
+    .dock-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dock-btn.active svg { transform: translateY(-2px) scale(1.08); }
+    .dock-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 26px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    /* ============================================================
+       MODALS & TOASTS
+       ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-overlay.open { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: modalPop 0.26s var(--ease-spring);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.93) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-title {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .modal-body { display: grid; gap: 12px; }
+    .modal-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: calc(var(--dock-height) + 24px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(calc(100% - 28px), 380px);
+      pointer-events: none;
+    }
+    .toast {
+      padding: 11px 16px;
+      border-radius: 13px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), var(--accent-glow);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: toastIn 0.28s var(--ease-spring);
+    }
+    .toast.done { border-color: var(--done); color: var(--done); }
+    .toast.leave { border-color: var(--leave); color: var(--leave); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Particle Burst Layer */
+    .burst-particle {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 90;
+      animation: particleFly 0.65s var(--ease-out) forwards;
+    }
+    @keyframes particleFly {
+      from { transform: translate(0, 0) scale(1); opacity: 1; }
+      to { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- ==================== TOP HUD BAR ==================== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>NEXUS</h1>
+          <div class="brand-sub">
+            <span class="pulse-dot"></span>
+            <span id="headerSub">HABIT OS · SYNC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="hud-clock">
+          <div class="time" id="hudClock">--:--:--</div>
+          <div class="date" id="hudDate">--- -- ---</div>
+        </div>
+        <button class="icon-btn" id="quickThemeBtn" title="Toggle Dark / Light Mode" aria-label="Toggle theme">
+          <svg id="quickThemeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <main>
+      <section id="tab-home" class="tab-view active" aria-label="Home">
+        <div class="home-stack">
+          <!-- Hero Quote Module -->
+          <div class="hud-card brackets quote-hero">
+            <div class="scan-sweep" aria-hidden="true"></div>
+            <div class="quote-meta">
+              <span class="quote-tag" id="quoteTag">
+                <span class="pulse-dot" style="background: var(--accent);"></span>
+                DAILY TRANSMISSION
+              </span>
+              <span class="quote-index" id="quoteIndex">01 / 32</span>
+            </div>
+            <p class="quote-text" id="quoteText">Initializing motivational uplink...</p>
+            <div class="quote-footer">
+              <span class="quote-author" id="quoteAuthor">— NEXUS CORE</span>
+              <div class="quote-actions">
+                <button class="btn-cyber ghost" id="copyQuoteBtn" type="button" title="Copy quote">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  Copy
+                </button>
+                <button class="btn-cyber primary" id="newQuoteBtn" type="button">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                  New Quote
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Ring & Today Telemetry -->
+          <div class="home-overview">
+            <div class="hud-card ring-card">
+              <div class="ring-wrap">
+                <svg width="152" height="152" viewBox="0 0 152 152" aria-label="Today completion ring">
+                  <defs>
+                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="var(--accent)" />
+                      <stop offset="100%" stop-color="var(--info)" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="76" cy="76" r="62" fill="none" stroke="var(--surface-soft)" stroke-width="12" />
+                  <circle id="homeRingCircle" cx="76" cy="76" r="62" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="389.56" transform="rotate(-90 76 76)" style="transition: stroke-dashoffset 0.7s cubic-bezier(0.22,1,0.36,1);" />
+                </svg>
+                <div class="ring-center">
+                  <div class="ring-pct" id="homePct">0%</div>
+                  <div class="ring-lbl">TODAY</div>
+                </div>
+              </div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);" id="homeRingSub">0 of 0 missions done</div>
+            </div>
+
+            <div class="hud-card">
+              <div class="section-head">
+                <h2 class="section-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                  Today's Telemetry
+                </h2>
+                <button class="text-link" type="button" onclick="switchTab('report')">Report →</button>
+              </div>
+              <div class="telemetry-grid">
+                <div class="stat-tile done">
+                  <div class="stat-top">
+                    <span>Done</span>
+                    <span class="stat-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                  </div>
+                  <div class="stat-val" id="homeDoneCount">0</div>
+                  <div class="stat-sub">Completed today</div>
+                </div>
+                <div class="stat-tile pending">
+                  <div class="stat-top">
+                    <span>Today Left</span>
+                    <span class="stat-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg></span>
+                  </div>
+                  <div class="stat-val" id="homePendingCount">0</div>
+                  <div class="stat-sub">Active pending</div>
+                </div>
+                <div class="stat-tile leave">
+                  <div class="stat-top">
+                    <span>Leave</span>
+                    <span class="stat-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
+                  </div>
+                  <div class="stat-val" id="homeLeaveCount">0</div>
+                  <div class="stat-sub">Skipped today</div>
+                </div>
+                <div class="stat-tile streak">
+                  <div class="stat-top">
+                    <span>Streak</span>
+                    <span class="stat-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg></span>
+                  </div>
+                  <div class="stat-val" id="homeStreakCount">0d</div>
+                  <div class="stat-sub" id="homeBestStreak">Best: 0 days</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Today Missions -->
+          <div class="hud-card">
+            <div class="section-head">
+              <h2 class="section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                Quick Check-In
+              </h2>
+              <button class="text-link" type="button" onclick="switchTab('tasks')">Manage All →</button>
+            </div>
+            <div class="quick-list" id="homeQuickList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TASKS ==================== -->
+      <section id="tab-tasks" class="tab-view" aria-label="Tasks">
+        <div class="tasks-stack">
+          <!-- Date Picker & 7-Day Strip -->
+          <div class="hud-card brackets date-bar">
+            <div class="date-nav-top">
+              <div class="date-nav-left">
+                <button class="icon-btn" id="prevDayBtn" type="button" title="Previous day" aria-label="Previous day">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <div>
+                  <span class="active-date-label" id="selectedDateTitle">01 JAN 2027</span>
+                  <span class="active-date-sub" id="selectedDateTag">TODAY</span>
+                </div>
+                <button class="icon-btn" id="nextDayBtn" type="button" title="Next day" aria-label="Next day">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+              </div>
+              <div class="date-controls">
+                <button class="btn-cyber ghost" id="jumpTodayBtn" type="button" style="min-height:36px;padding:6px 11px;">Today</button>
+                <input type="date" id="dateJumpInput" class="date-picker-input" aria-label="Pick any date" />
+              </div>
+            </div>
+
+            <div class="week-strip" id="weekStrip"></div>
+          </div>
+
+          <!-- Simple Quick Add Form -->
+          <div class="hud-card">
+            <form class="quick-add-form" id="addTaskForm">
+              <div class="add-row">
+                <input type="text" id="newTaskTitle" class="hud-input" placeholder="Add habit or task..." maxlength="80" autocomplete="off" required />
+                <button class="btn-cyber primary" type="submit" style="padding:0 18px;min-height:46px;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  Add
+                </button>
+              </div>
+              <div class="add-options">
+                <div class="chip-group" role="radiogroup" aria-label="Task schedule type">
+                  <button type="button" class="seg-btn active" data-schedule="date" id="schedDateBtn">This Date</button>
+                  <button type="button" class="seg-btn" data-schedule="daily" id="schedDailyBtn">Every Day</button>
+                </div>
+                <select id="newTaskCategory" class="mini-select" aria-label="Category">
+                  <option value="Focus">Focus</option>
+                  <option value="Health">Health</option>
+                  <option value="Study">Study</option>
+                  <option value="Mind">Mind</option>
+                  <option value="Work">Work</option>
+                  <option value="Other">Other</option>
+                </select>
+                <input type="time" id="newTaskTime" class="mini-time" aria-label="Optional time" />
+              </div>
+            </form>
+          </div>
+
+          <!-- Status Summary & Task List -->
+          <div class="hud-card">
+            <div class="day-progress-box">
+              <div class="progress-stats-row">
+                <span style="font-family:var(--font-display);letter-spacing:0.06em;text-transform:uppercase;font-size:0.8rem;">Mission Queue</span>
+                <div class="mini-badges" id="taskDayBadges"></div>
+              </div>
+              <div class="bar-track" aria-label="Daily progress bar">
+                <div class="bar-seg done" id="taskBarDone" style="width:0%"></div>
+                <div class="bar-seg leave" id="taskBarLeave" style="width:0%"></div>
+              </div>
+              <div class="filter-pills" id="taskFilterPills">
+                <button type="button" class="filter-pill active" data-filter="all">All</button>
+                <button type="button" class="filter-pill" data-filter="pending">Today / Pending</button>
+                <button type="button" class="filter-pill" data-filter="done">Done</button>
+                <button type="button" class="filter-pill" data-filter="leave">Leave</button>
+              </div>
+            </div>
+
+            <div class="task-list" id="taskList" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: REPORTS & GRAPHS ==================== -->
+      <section id="tab-report" class="tab-view" aria-label="Reports and Graphs">
+        <div class="report-stack">
+          <!-- Report Mode Controls -->
+          <div class="hud-card brackets report-controls">
+            <div class="mode-switch" role="tablist" aria-label="Report period">
+              <button type="button" class="mode-btn active" id="modeDailyBtn" data-mode="daily">Daily Graph</button>
+              <button type="button" class="mode-btn" id="modeMonthlyBtn" data-mode="monthly">Monthly Graph</button>
+            </div>
+            <div class="period-nav">
+              <button class="icon-btn" id="reportPrevBtn" type="button" aria-label="Previous period">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <span class="period-label" id="reportPeriodLabel">WEEK</span>
+              <button class="icon-btn" id="reportNextBtn" type="button" aria-label="Next period">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+              <button class="btn-cyber ghost" id="exportCsvBtn" type="button" style="min-height:38px;padding:0 12px;" title="Export CSV report">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="kpi-grid">
+            <div class="hud-card stat-tile done">
+              <div class="stat-top"><span>Done</span><span class="stat-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"></polyline></svg></span></div>
+              <div class="stat-val" id="repDone">0</div>
+              <div class="stat-sub" id="repDoneSub">0% of total</div>
+            </div>
+            <div class="hud-card stat-tile leave">
+              <div class="stat-top"><span>Leave</span><span class="stat-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span></div>
+              <div class="stat-val" id="repLeave">0</div>
+              <div class="stat-sub" id="repLeaveSub">0% skipped</div>
+            </div>
+            <div class="hud-card stat-tile pending">
+              <div class="stat-top"><span id="repPendingLabel">Today / Left</span><span class="stat-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg></span></div>
+              <div class="stat-val" id="repPending">0</div>
+              <div class="stat-sub" id="repPendingSub">Pending tasks</div>
+            </div>
+            <div class="hud-card stat-tile streak">
+              <div class="stat-top"><span>Score</span><span class="stat-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"></path></svg></span></div>
+              <div class="stat-val" id="repRate">0%</div>
+              <div class="stat-sub" id="repStreakSub">Streak: 0d</div>
+            </div>
+          </div>
+
+          <!-- Donut + Primary Chart -->
+          <div class="charts-two-col">
+            <div class="hud-card">
+              <div class="section-head">
+                <h2 class="section-title">Status Split</h2>
+              </div>
+              <div class="donut-layout">
+                <div class="donut-svg-wrap" id="donutChartWrap"></div>
+                <div class="legend-list" id="donutLegend"></div>
+              </div>
+            </div>
+
+            <div class="hud-card">
+              <div class="section-head">
+                <h2 class="section-title" id="mainChartTitle">7-Day Performance</h2>
+                <span style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono);">Tap bar to inspect</span>
+              </div>
+              <div class="chart-tooltip-bar" id="mainChartTooltip">Select or hover a day to inspect Done / Leave / Pending</div>
+              <div class="chart-scroll" id="mainChartWrap"></div>
+            </div>
+          </div>
+
+          <!-- Monthly Trend Line OR Category Breakdown -->
+          <div class="hud-card" id="trendCard" style="display:none;">
+            <div class="section-head">
+              <h2 class="section-title">Monthly Completion Rate Trend (%)</h2>
+              <span style="font-size:0.72rem;color:var(--accent);font-family:var(--font-mono);" id="trendAvgLabel">AVG 0%</span>
+            </div>
+            <div class="chart-tooltip-bar" id="trendTooltip">Completion % curve across every day of the month</div>
+            <div class="chart-scroll" id="trendChartWrap"></div>
+          </div>
+
+          <!-- Monthly Heatmap OR Category Efficiency -->
+          <div class="charts-two-col" style="grid-template-columns: 1fr;">
+            <div class="hud-card" id="heatmapCard" style="display:none;">
+              <div class="section-head">
+                <h2 class="section-title">Monthly Activity Heatmap</h2>
+                <span style="font-size:0.72rem;color:var(--text-muted);">Tap day → open tasks</span>
+              </div>
+              <div class="heatmap-dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+              <div class="heatmap-grid" id="heatmapGrid"></div>
+              <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:12px;font-size:0.72rem;color:var(--text-muted);flex-wrap:wrap;">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--heatmap-0);border:1px solid var(--border);"></span>0%</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--heatmap-2);"></span>50%</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--heatmap-4);"></span>100%</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--leave);"></span>Has Leave</span>
+              </div>
+            </div>
+
+            <div class="hud-card">
+              <div class="section-head">
+                <h2 class="section-title">Category Breakdown</h2>
+              </div>
+              <div class="cat-list" id="categoryBreakdown"></div>
+            </div>
+          </div>
+
+          <!-- Full Detailed Log Table -->
+          <div class="hud-card">
+            <div class="section-head">
+              <h2 class="section-title">Detailed Daily Record Log</h2>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);" id="logCountLabel">0 days</span>
+            </div>
+            <div class="table-wrap">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Done</th>
+                    <th>Leave</th>
+                    <th>Pending</th>
+                    <th>Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS ==================== -->
+      <section id="tab-settings" class="tab-view" aria-label="Settings">
+        <div class="settings-stack">
+          <!-- Theme Mode -->
+          <div class="hud-card brackets">
+            <div class="section-head">
+              <h2 class="section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
+                Display Theme
+              </h2>
+            </div>
+            <div class="theme-cards">
+              <button type="button" class="theme-option" id="themeDarkCard" data-set-theme="dark">
+                <div class="theme-preview dark-prev">
+                  <div class="prev-bar" style="background:#22d3ee;"></div>
+                  <div class="prev-dots">
+                    <span style="background:#22d3ee;"></span>
+                    <span style="background:#7b93ad;"></span>
+                    <span style="background:#e06c86;"></span>
+                  </div>
+                </div>
+                <div class="theme-name">
+                  <span>Dark Mode</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </div>
+                <div class="theme-desc">Cosmic Void · Neon Cyan HUD</div>
+              </button>
+
+              <button type="button" class="theme-option" id="themeLightCard" data-set-theme="light">
+                <div class="theme-preview light-prev">
+                  <div class="prev-bar" style="background:#0891b2;"></div>
+                  <div class="prev-dots">
+                    <span style="background:#0891b2;"></span>
+                    <span style="background:#64748b;"></span>
+                    <span style="background:#be4b68;"></span>
+                  </div>
+                </div>
+                <div class="theme-name">
+                  <span>Light Mode</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line></svg>
+                </div>
+                <div class="theme-desc">Arctic Lab · Clean Glass HUD</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Text Settings -->
+          <div class="hud-card">
+            <div class="section-head">
+              <h2 class="section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+                Text & Typography
+              </h2>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <h3>Text Size</h3>
+                <p>Adjust overall readability across all screens</p>
+              </div>
+              <div class="chip-group" id="textSizeGroup">
+                <button type="button" class="seg-btn" data-size="sm">Small</button>
+                <button type="button" class="seg-btn active" data-size="md">Medium</button>
+                <button type="button" class="seg-btn" data-size="lg">Large</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <h3>Text Style</h3>
+                <p>Choose your HUD font aesthetic</p>
+              </div>
+              <div class="chip-group" id="fontStyleGroup">
+                <button type="button" class="seg-btn active" data-font="scifi">Sci-Fi</button>
+                <button type="button" class="seg-btn" data-font="clean">Clean</button>
+                <button type="button" class="seg-btn" data-font="mono">Mono</button>
+              </div>
+            </div>
+
+            <div class="text-preview-box">
+              <div class="text-preview-title">NEXUS // LIVE TEXT PREVIEW</div>
+              <div class="text-preview-body">Small daily wins compound into unstoppable momentum. Stay sharp, stay consistent.</div>
+            </div>
+          </div>
+
+          <!-- Effects & Data -->
+          <div class="hud-card">
+            <div class="section-head">
+              <h2 class="section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                Effects & Storage
+              </h2>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <h3>Sci-Fi Visual Effects</h3>
+                <p>Ambient particles, scanline sweep, glow & task bursts</p>
+              </div>
+              <button type="button" class="switch" id="fxToggleBtn" role="switch" aria-checked="true" aria-label="Toggle sci-fi effects">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+
+            <div class="setting-row" style="align-items:flex-start;">
+              <div class="setting-label">
+                <h3>Local Backup & Reset</h3>
+                <p>All habits save automatically in this browser</p>
+              </div>
+              <div class="data-btn-row">
+                <button type="button" class="btn-cyber ghost" id="exportJsonBtn">Export</button>
+                <button type="button" class="btn-cyber ghost" id="importJsonBtn">Import</button>
+                <button type="button" class="btn-cyber ghost" id="loadDemoBtn">Load Demo</button>
+                <button type="button" class="btn-cyber danger" id="clearAllBtn">Clear All</button>
+                <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="about-footer">
+            NEXUS HABIT OS v4.0 · OFFLINE-FIRST STORAGE<br />
+            TIP: Open in Phone Chrome → Menu → "Add to Home screen" for app feel
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== FLOATING 4-TAB BOTTOM DOCK ==================== -->
+  <nav class="bottom-dock" aria-label="Primary navigation">
+    <button type="button" class="dock-btn active" data-tab="home" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"></path></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab="tasks" aria-label="Tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M8 12l2.7 2.7L16 9.5"></path></svg>
+      <span>Tasks</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab="report" aria-label="Graphs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>Report</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"></path></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- ==================== EDIT TASK MODAL ==================== -->
+  <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="editModalTitle">Edit Mission</h2>
+      <form id="editTaskForm" class="modal-body">
+        <input type="hidden" id="editTaskId" />
+        <div class="modal-field">
+          <label for="editTaskTitle">Task Title</label>
+          <input type="text" id="editTaskTitle" class="hud-input" style="width:100%;" maxlength="80" required />
+        </div>
+        <div class="modal-field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="editTaskType">Schedule</label>
+            <select id="editTaskType" class="hud-input" style="width:100%;padding:9px 10px;">
+              <option value="date">Single Date</option>
+              <option value="daily">Every Day</option>
+            </select>
+          </div>
+          <div>
+            <label for="editTaskDate">Date / Start</label>
+            <input type="date" id="editTaskDate" class="hud-input" style="width:100%;padding:9px 10px;" required />
+          </div>
+        </div>
+        <div class="modal-field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="editTaskCategory">Category</label>
+            <select id="editTaskCategory" class="hud-input" style="width:100%;padding:9px 10px;">
+              <option value="Focus">Focus</option>
+              <option value="Health">Health</option>
+              <option value="Study">Study</option>
+              <option value="Mind">Mind</option>
+              <option value="Work">Work</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="editTaskTime">Time</label>
+            <input type="time" id="editTaskTime" class="hud-input" style="width:100%;padding:9px 10px;" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cyber ghost" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn-cyber primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="confirmModalTitle">Confirm Action</h2>
+      <p id="confirmModalMsg" style="margin:0;color:var(--text-secondary);font-size:0.92rem;line-height:1.45;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cyber ghost" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn-cyber danger" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ============================================================
+         QUOTES LIBRARY (32 unique motivational transmissions)
+         ============================================================ */
+      const QUOTES = [
+        { text: "Discipline is the quiet engine that carries you long after motivation fades.", author: "NEXUS CORE", tag: "DISCIPLINE" },
+        { text: "Every completed habit casts a vote for the stronger version of you.", author: "JAMES CLEAR", tag: "IDENTITY" },
+        { text: "Do it tired, do it slowly, do it imperfectly—just keep the signal alive.", author: "NEXUS PROTOCOL", tag: "CONSISTENCY" },
+        { text: "Your future self is watching what you choose to do with the next sixty minutes.", author: "FUTURE LOG", tag: "FOCUS" },
+        { text: "Small daily upgrades beat massive one-day bursts every single time.", author: "MOMENTUM LAB", tag: "MOMENTUM" },
+        { text: "Success is nothing more than a few simple disciplines practiced every day.", author: "JIM ROHN", tag: "MASTERY" },
+        { text: "You don't need more time. You need fewer distractions and clearer intent.", author: "ORBITAL BRIEF", tag: "CLARITY" },
+        { text: "Action cures doubt faster than thinking ever will.", author: "COMMAND LINE", tag: "EXECUTION" },
+        { text: "Win the morning routine and the entire day shifts into your orbit.", author: "SOLAR BRIEF", tag: "MORNING" },
+        { text: "A one percent upgrade every day builds an unrecognizable life in a year.", author: "COMPOUND LAW", tag: "GROWTH" },
+        { text: "Comfort is a slow leak. Challenge is where your real capacity expands.", author: "IRON SIGNAL", tag: "GRIT" },
+        { text: "Never miss twice. A single leave is human; the comeback defines your streak.", author: "STREAK ENGINE", tag: "RESILIENCE" },
+        { text: "Energy follows focus. Guard your attention like your rarest fuel.", author: "AETHER NOTES", tag: "ENERGY" },
+        { text: "Start before you feel ready. Readiness is built inside the work.", author: "LAUNCH SEQUENCE", tag: "COURAGE" },
+        { text: "Your routine is your blueprint. Design it deliberately or drift by default.", author: "SYSTEM ARCH", tag: "SYSTEMS" },
+        { text: "Progress isn't always loud. Quiet effort compounds in the dark.", author: "DEEP SPACE", tag: "PATIENCE" },
+        { text: "One focused hour without your phone is worth four distracted hours.", author: "NEURAL LOCK", tag: "DEEP WORK" },
+        { text: "Respect your own promises. Self-trust is the ultimate superpower.", author: "PRIME DIRECTIVE", tag: "INTEGRITY" },
+        { text: "Hard choices today create easy mornings tomorrow.", author: "CHRONO LOG", tag: "VISION" },
+        { text: "Momentum hates zero. Even a five-minute rep keeps the streak burning.", author: "KINETIC LAW", tag: "START SMALL" },
+        { text: "Stop waiting for a perfect Monday. Today's date is already enough.", author: "EPOCH ZERO", tag: "NOW" },
+        { text: "What you track improves. What you honor becomes permanent.", author: "TELEMETRY LAW", tag: "AWARENESS" },
+        { text: "Rest when you plan to, not because you broke down—balance sustains power.", author: "CORE BALANCE", tag: "RECOVERY" },
+        { text: "Excellence is a habit, not an event. Repeat the standard daily.", author: "ARISTOTLE", tag: "EXCELLENCE" },
+        { text: "Keep your eyes on the next brick, not the whole skyscraper.", author: "FIELD MANUAL", tag: "PRECISION" },
+        { text: "Every excuse shrinks the moment you step into action.", author: "VECTOR ONE", tag: "DRIVE" },
+        { text: "Train your mind like a machine: clear input, clean execution, steady output.", author: "SYNTH MIND", tag: "MINDSET" },
+        { text: "Today's effort is tomorrow's confidence.", author: "SOLARIS", tag: "CONFIDENCE" },
+        { text: "Fall in love with the daily grind and results become inevitable.", author: "ORBITAL", tag: "PROCESS" },
+        { text: "Show up on the days nobody is clapping. Those reps carry double weight.", author: "DARK SECTOR", tag: "CHARACTER" },
+        { text: "You are always one focused streak away from a totally different trajectory.", author: "NEXUS AI", tag: "TRAJECTORY" },
+        { text: "Build habits so automatic that quitting feels harder than continuing.", author: "APEX PROTOCOL", tag: "MASTERY" }
+      ];
+
+      const STORAGE_KEY = "nexus_habit_os_v4";
+      const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      const CATS = ["Focus","Health","Study","Mind","Work","Other"];
+      const CAT_COLORS = {
+        Focus: "var(--accent)",
+        Health: "#38bdf8",
+        Study: "#06b6d4",
+        Mind: "#67e8f9",
+        Work: "#0ea5e9",
+        Other: "var(--pending)"
+      };
+
+      /* ============================================================
+         DATE HELPERS (Local timezone safe!)
+         ============================================================ */
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function toYMD(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+      function parseYMD(str) {
+        const [y, m, d] = str.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function addDays(ymd, delta) {
+        const d = parseYMD(ymd);
+        d.setDate(d.getDate() + delta);
+        return toYMD(d);
+      }
+      function getTodayYMD() { return toYMD(new Date()); }
+      function formatPrettyDate(ymd) {
+        const d = parseYMD(ymd);
+        return `${DOW[d.getDay()]}, ${pad2(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+      }
+      function formatShortDate(ymd) {
+        const d = parseYMD(ymd);
+        return `${pad2(d.getDate())} ${MONTHS[d.getMonth()]}`;
+      }
+      function daysInMonth(year, monthIdx) {
+        return new Date(year, monthIdx + 1, 0).getDate();
+      }
+      function getWeekMonday(ymd) {
+        const d = parseYMD(ymd);
+        const day = d.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return toYMD(d);
+      }
+
+      /* ============================================================
+         STATE & SEED DATA
+         ============================================================ */
+      let state = loadState();
+      let activeTab = "home";
+      let selectedDate = getTodayYMD();
+      let taskFilter = "all";
+      let addScheduleType = "date";
+      let reportMode = "daily"; // "daily" | "monthly"
+      let reportAnchor = getTodayYMD(); // date for daily week end / month
+      let currentQuoteIndex = 0;
+      let scrambleTimer = null;
+      let pendingConfirmFn = null;
+
+      function createSeedData() {
+        const today = getTodayYMD();
+        const start25 = addDays(today, -28);
+        const tasks = [
+          { id: "t_water", title: "Morning Hydration (500ml)", type: "daily", scheduledDate: start25, time: "07:00", category: "Health", createdAt: start25 },
+          { id: "t_workout", title: "30m Workout / Walk", type: "daily", scheduledDate: start25, time: "07:30", category: "Health", createdAt: start25 },
+          { id: "t_focus", title: "Deep Focus Session (60m)", type: "daily", scheduledDate: start25, time: "09:30", category: "Focus", createdAt: start25 },
+          { id: "t_study", title: "Skill Learning & Notes", type: "daily", scheduledDate: start25, time: "18:00", category: "Study", createdAt: start25 },
+          { id: "t_mind", title: "No-Phone Wind Down / Read", type: "daily", scheduledDate: start25, time: "22:00", category: "Mind", createdAt: start25 },
+          { id: "t_plan", title: "Plan Tomorrow's Top 3 Tasks", type: "date", scheduledDate: today, time: "21:15", category: "Work", createdAt: today },
+          { id: "t_review", title: "Weekly Progress Check", type: "date", scheduledDate: addDays(today, 1), time: "19:00", category: "Focus", createdAt: today }
+        ];
+
+        const records = {};
+        // Generate deterministic realistic past history so graphs look great on first open
+        for (let i = 27; i >= 1; i--) {
+          const ymd = addDays(today, -i);
+          records[ymd] = {};
+          const dailyTasks = tasks.filter(t => t.type === "daily");
+          dailyTasks.forEach((t, idx) => {
+            const hash = (i * 17 + idx * 31) % 100;
+            if (hash < 72) records[ymd][t.id] = "done";
+            else if (hash < 88) records[ymd][t.id] = "leave";
+            // remaining stays pending
+          });
+        }
+        // Make today feel live (2 done, 1 leave, 3 pending)
+        records[today] = {
+          t_water: "done",
+          t_workout: "done",
+          t_study: "leave"
+        };
+
+        return {
+          tasks,
+          records,
+          settings: { theme: "dark", textSize: "md", fontStyle: "scifi", effects: true },
+          quotes: { lastIndex: -1, seen: [] },
+          hasSeeded: true
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+              records: parsed.records && typeof parsed.records === "object" ? parsed.records : {},
+              settings: {
+                theme: parsed.settings?.theme === "light" ? "light" : "dark",
+                textSize: ["sm","md","lg"].includes(parsed.settings?.textSize) ? parsed.settings.textSize : "md",
+                fontStyle: ["scifi","clean","mono"].includes(parsed.settings?.fontStyle) ? parsed.settings.fontStyle : "scifi",
+                effects: parsed.settings?.effects !== false
+              },
+              quotes: {
+                lastIndex: typeof parsed.quotes?.lastIndex === "number" ? parsed.quotes.lastIndex : -1,
+                seen: Array.isArray(parsed.quotes?.seen) ? parsed.quotes.seen : []
+              },
+              hasSeeded: true
+            };
+          }
+        } catch (e) {}
+        const seeded = createSeedData();
+        saveStateDirect(seeded);
+        return seeded;
+      }
+
+      function saveStateDirect(obj) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
+      }
+      function saveState() { saveStateDirect(state); }
+
+      /* ============================================================
+         TASK QUERY & ANALYTICS ENGINE
+         ============================================================ */
+      function getTasksForDate(ymd) {
+        return state.tasks
+          .filter(t => t.type === "daily" ? ymd >= t.scheduledDate : t.scheduledDate === ymd)
+          .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
+      }
+
+      function getStatus(taskId, ymd) {
+        const dayRec = state.records[ymd];
+        if (!dayRec) return "pending";
+        return dayRec[taskId] === "done" ? "done" : (dayRec[taskId] === "leave" ? "leave" : "pending");
+      }
+
+      function setStatus(taskId, ymd, status, eventEl) {
+        if (!state.records[ymd]) state.records[ymd] = {};
+        const prev = state.records[ymd][taskId] || "pending";
+        if (status === "pending") {
+          delete state.records[ymd][taskId];
+          if (Object.keys(state.records[ymd]).length === 0) delete state.records[ymd];
+        } else {
+          state.records[ymd][taskId] = status;
+        }
+        saveState();
+
+        if (status === "done" && prev !== "done") {
+          spawnBurst(eventEl, "done");
+          showToast("Mission completed!", "done");
+        } else if (status === "leave" && prev !== "leave") {
+          showToast("Marked as Leave", "leave");
+        }
+        renderAll();
+      }
+
+      function getDaySummary(ymd) {
+        const list = getTasksForDate(ymd);
+        let done = 0, leave = 0, pending = 0;
+        list.forEach(t => {
+          const s = getStatus(t.id, ymd);
+          if (s === "done") done++;
+          else if (s === "leave") leave++;
+          else pending++;
+        });
+        const total = list.length;
+        const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { ymd, total, done, leave, pending, rate, list };
+      }
+
+      function computeStreaks() {
+        const today = getTodayYMD();
+        let current = 0;
+        let check = today;
+        // If today has 0 done yet, check from yesterday so active streaks don't vanish early morning
+        const todaySum = getDaySummary(today);
+        if (todaySum.done === 0) check = addDays(today, -1);
+        for (let i = 0; i < 365; i++) {
+          const sum = getDaySummary(check);
+          if (sum.total > 0 && sum.done > 0) {
+            current++;
+            check = addDays(check, -1);
+          } else {
+            break;
+          }
+        }
+        // Best streak over last 120 days
+        let best = current, run = 0;
+        for (let i = 120; i >= 0; i--) {
+          const s = getDaySummary(addDays(today, -i));
+          if (s.total > 0 && s.done > 0) {
+            run++;
+            if (run > best) best = run;
+          } else {
+            run = 0;
+          }
+        }
+        return { current, best };
+      }
+
+      /* ============================================================
+         QUOTES: NEW QUOTE EVERY OPEN + DECODE ANIMATION
+         ============================================================ */
+      function pickNewQuote() {
+        let seen = state.quotes.seen.filter(i => i >= 0 && i < QUOTES.length);
+        let candidates = QUOTES.map((_, idx) => idx).filter(i => !seen.includes(i) && i !== state.quotes.lastIndex);
+        if (candidates.length === 0) {
+          seen = [];
+          candidates = QUOTES.map((_, idx) => idx).filter(i => i !== state.quotes.lastIndex);
+        }
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        seen.push(chosen);
+        state.quotes.seen = seen;
+        state.quotes.lastIndex = chosen;
+        currentQuoteIndex = chosen;
+        saveState();
+        displayQuote(chosen, true);
+      }
+
+      function displayQuote(idx, animate) {
+        const q = QUOTES[idx];
+        const textEl = document.getElementById("quoteText");
+        const authorEl = document.getElementById("quoteAuthor");
+        const tagEl = document.getElementById("quoteTag");
+        const indexEl = document.getElementById("quoteIndex");
+        if (!textEl) return;
+
+        authorEl.textContent = `— ${q.author}`;
+        tagEl.innerHTML = `<span class="pulse-dot" style="background: var(--accent);"></span>${q.tag}`;
+        indexEl.textContent = `${pad2(idx + 1)} / ${pad2(QUOTES.length)}`;
+
+        if (scrambleTimer) clearInterval(scrambleTimer);
+        if (!animate || !state.settings.effects) {
+          textEl.textContent = q.text;
+          return;
+        }
+        const target = q.text;
+        const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%*+";
+        let frame = 0;
+        const totalFrames = 22;
+        scrambleTimer = setInterval(() => {
+          frame++;
+          const revealed = Math.floor((frame / totalFrames) * target.length);
+          let out = "";
+          for (let i = 0; i < target.length; i++) {
+            const ch = target[i];
+            if (i < revealed || ch === " " || ch === "." || ch === "," || ch === "—" || ch === "'" || ch === "-") {
+              out += ch;
+            } else {
+              out += glyphs[(i * 7 + frame * 3) % glyphs.length];
+            }
+          }
+          textEl.textContent = out;
+          if (frame >= totalFrames) {
+            clearInterval(scrambleTimer);
+            scrambleTimer = null;
+            textEl.textContent = target;
+          }
+        }, 26);
+      }
+
+      /* ============================================================
+         THEME / TEXT / FX APPLICATION
+         ============================================================ */
+      function applySettings() {
+        const html = document.documentElement;
+        html.setAttribute("data-theme", state.settings.theme);
+        html.setAttribute("data-text-size", state.settings.textSize);
+        html.setAttribute("data-font", state.settings.fontStyle);
+        html.setAttribute("data-fx", state.settings.effects ? "on" : "off");
+
+        const meta = document.getElementById("metaThemeColor");
+        if (meta) meta.content = state.settings.theme === "dark" ? "#040812" : "#eef4fa";
+
+        // Quick header icon
+        const icon = document.getElementById("quickThemeIcon");
+        if (icon) {
+          if (state.settings.theme === "dark") {
+            icon.innerHTML = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
+          } else {
+            icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+          }
+        }
+
+        // Settings cards active states
+        document.getElementById("themeDarkCard")?.classList.toggle("active", state.settings.theme === "dark");
+        document.getElementById("themeLightCard")?.classList.toggle("active", state.settings.theme === "light");
+        document.querySelectorAll("#textSizeGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.size === state.settings.textSize));
+        document.querySelectorAll("#fontStyleGroup .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.font === state.settings.fontStyle));
+        const fxBtn = document.getElementById("fxToggleBtn");
+        if (fxBtn) fxBtn.setAttribute("aria-checked", state.settings.effects ? "true" : "false");
+      }
+
+      /* ============================================================
+         NAVIGATION
+         ============================================================ */
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".tab-view").forEach(el => el.classList.toggle("active", el.id === `tab-${tab}`));
+        document.querySelectorAll(".dock-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (tab === "report") renderReports();
+        if (tab === "tasks") renderTasks();
+        if (tab === "home") renderHome();
+      }
+      window.switchTab = switchTab;
+
+      /* ============================================================
+         RENDER: HOME
+         ============================================================ */
+      function renderHome() {
+        const today = getTodayYMD();
+        const sum = getDaySummary(today);
+        const streaks = computeStreaks();
+
+        const circumference = 2 * Math.PI * 62;
+        const offset = circumference * (1 - sum.rate / 100);
+        const ring = document.getElementById("homeRingCircle");
+        if (ring) ring.style.strokeDashoffset = String(offset);
+
+        document.getElementById("homePct").textContent = `${sum.rate}%`;
+        document.getElementById("homeRingSub").textContent = `${sum.done} of ${sum.total} missions done`;
+        document.getElementById("homeDoneCount").textContent = sum.done;
+        document.getElementById("homePendingCount").textContent = sum.pending;
+        document.getElementById("homeLeaveCount").textContent = sum.leave;
+        document.getElementById("homeStreakCount").textContent = `${streaks.current}d`;
+        document.getElementById("homeBestStreak").textContent = `Best: ${streaks.best} days`;
+
+        const quickWrap = document.getElementById("homeQuickList");
+        if (!quickWrap) return;
+        if (sum.list.length === 0) {
+          quickWrap.innerHTML = `<div class="empty-state"><p>No missions scheduled for today yet.</p><button class="btn-cyber primary" type="button" onclick="switchTab('tasks')">+ Add First Mission</button></div>`;
+          return;
+        }
+        const preview = sum.list.slice(0, 4);
+        quickWrap.innerHTML = preview.map(t => renderTaskCardHTML(t, today, true)).join("");
+      }
+
+      /* ============================================================
+         RENDER: TASKS
+         ============================================================ */
+      function renderTasks() {
+        const today = getTodayYMD();
+        document.getElementById("selectedDateTitle").textContent = formatPrettyDate(selectedDate).toUpperCase();
+        const tag = document.getElementById("selectedDateTag");
+        if (selectedDate === today) tag.textContent = "TODAY";
+        else if (selectedDate === addDays(today, -1)) tag.textContent = "YESTERDAY";
+        else if (selectedDate === addDays(today, 1)) tag.textContent = "TOMORROW";
+        else tag.textContent = "";
+
+        document.getElementById("dateJumpInput").value = selectedDate;
+
+        // 7-day strip anchored around selectedDate's week (Mon–Sun)
+        const weekStart = getWeekMonday(selectedDate);
+        const strip = document.getElementById("weekStrip");
+        let stripHtml = "";
+        for (let i = 0; i < 7; i++) {
+          const ymd = addDays(weekStart, i);
+          const d = parseYMD(ymd);
+          const ds = getDaySummary(ymd);
+          const dots = [];
+          if (ds.done > 0) dots.push(`<span class="d-dot done"></span>`);
+          if (ds.leave > 0) dots.push(`<span class="d-dot leave"></span>`);
+          if (ds.pending > 0) dots.push(`<span class="d-dot pending"></span>`);
+          stripHtml += `
+            <button type="button" class="day-pill ${ymd === selectedDate ? "selected" : ""} ${ymd === today ? "today" : ""}" data-pick-date="${ymd}">
+              <span class="dow">${DOW[d.getDay()]}</span>
+              <span class="dom">${pad2(d.getDate())}</span>
+              <span class="day-dots">${dots.join("")}</span>
+            </button>
+          `;
+        }
+        strip.innerHTML = stripHtml;
+        strip.querySelectorAll("[data-pick-date]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectedDate = btn.dataset.pickDate;
+            renderTasks();
+          });
+        });
+
+        // Day summary
+        const sum = getDaySummary(selectedDate);
+        document.getElementById("taskDayBadges").innerHTML = `
+          <span class="m-badge done">DONE ${sum.done}</span>
+          <span class="m-badge leave">LEAVE ${sum.leave}</span>
+          <span class="m-badge pending">${selectedDate === today ? "TODAY" : "LEFT"} ${sum.pending}</span>
+        `;
+        const donePct = sum.total ? (sum.done / sum.total) * 100 : 0;
+        const leavePct = sum.total ? (sum.leave / sum.total) * 100 : 0;
+        document.getElementById("taskBarDone").style.width = `${donePct}%`;
+        document.getElementById("taskBarLeave").style.width = `${leavePct}%`;
+
+        // Filter counts
+        document.querySelectorAll("#taskFilterPills .filter-pill").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.filter === taskFilter);
+          const f = btn.dataset.filter;
+          if (f === "all") btn.textContent = `All (${sum.total})`;
+          else if (f === "pending") btn.textContent = `Pending (${sum.pending})`;
+          else if (f === "done") btn.textContent = `Done (${sum.done})`;
+          else if (f === "leave") btn.textContent = `Leave (${sum.leave})`;
+        });
+
+        const filtered = sum.list.filter(t => {
+          if (taskFilter === "all") return true;
+          return getStatus(t.id, selectedDate) === taskFilter;
+        });
+
+        const listEl = document.getElementById("taskList");
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+              <p>${sum.total === 0 ? "No missions scheduled for this date." : "No missions match this filter."}</p>
+            </div>`;
+          return;
+        }
+        listEl.innerHTML = filtered.map(t => renderTaskCardHTML(t, selectedDate, false)).join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      function renderTaskCardHTML(t, ymd, compact) {
+        const status = getStatus(t.id, ymd);
+        const icon = status === "done"
+          ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+          : status === "leave"
+          ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+          : "";
+        return `
+          <div class="task-card ${status === "done" ? "is-done" : ""} ${status === "leave" ? "is-leave" : ""}">
+            <button type="button" class="check-orb" onclick="toggleDone('${t.id}','${ymd}',this)" aria-label="Toggle done for ${escapeHtml(t.title)}">${icon}</button>
+            <div class="task-main">
+              <div class="task-title">${escapeHtml(t.title)}</div>
+              <div class="task-meta">
+                ${t.time ? `<span class="tag-chip">${escapeHtml(t.time)}</span>` : ""}
+                <span class="tag-chip">${escapeHtml(t.category || "Focus")}</span>
+                <span class="tag-chip ${t.type === "daily" ? "daily" : ""}">${t.type === "daily" ? "DAILY" : formatShortDate(t.scheduledDate)}</span>
+                ${status === "leave" ? `<span class="tag-chip status-leave">LEAVE</span>` : ""}
+                ${status === "done" ? `<span class="tag-chip status-done">DONE</span>` : ""}
+              </div>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="act-btn leave-btn" onclick="toggleLeave('${t.id}','${ymd}',this)" title="${status === "leave" ? "Undo Leave" : "Mark Leave"}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                <span>${status === "leave" ? "Undo" : "Leave"}</span>
+              </button>
+              ${!compact ? `
+                <button type="button" class="act-btn edit-btn" onclick="openEditModal('${t.id}')" title="Edit">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                </button>
+                <button type="button" class="act-btn del-btn" onclick="deleteTask('${t.id}')" title="Delete">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      window.toggleDone = function(id, ymd, btn) {
+        const cur = getStatus(id, ymd);
+        setStatus(id, ymd, cur === "done" ? "pending" : "done", btn);
+      };
+      window.toggleLeave = function(id, ymd, btn) {
+        const cur = getStatus(id, ymd);
+        setStatus(id, ymd, cur === "leave" ? "pending" : "leave", btn);
+      };
+      window.deleteTask = function(id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        showConfirm("Delete Mission", `Delete "${t.title}" and remove its records?`, () => {
+          state.tasks = state.tasks.filter(x => x.id !== id);
+          Object.keys(state.records).forEach(d => {
+            delete state.records[d][id];
+            if (Object.keys(state.records[d]).length === 0) delete state.records[d];
+          });
+          saveState();
+          renderAll();
+          showToast("Mission deleted");
+        });
+      };
+      window.openEditModal = function(id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById("editTaskId").value = t.id;
+        document.getElementById("editTaskTitle").value = t.title;
+        document.getElementById("editTaskType").value = t.type;
+        document.getElementById("editTaskDate").value = t.scheduledDate;
+        document.getElementById("editTaskCategory").value = t.category || "Focus";
+        document.getElementById("editTaskTime").value = t.time || "";
+        document.getElementById("editModal").classList.add("open");
+      };
+
+      /* ============================================================
+         RENDER: REPORTS & GRAPHS (DAILY & MONTHLY)
+         ============================================================ */
+      function getReportDays() {
+        const list = [];
+        if (reportMode === "daily") {
+          const end = reportAnchor;
+          for (let i = 6; i >= 0; i--) list.push(getDaySummary(addDays(end, -i)));
+        } else {
+          const d = parseYMD(reportAnchor);
+          const y = d.getFullYear(), m = d.getMonth();
+          const count = daysInMonth(y, m);
+          for (let day = 1; day <= count; day++) {
+            list.push(getDaySummary(`${y}-${pad2(m + 1)}-${pad2(day)}`));
+          }
+        }
+        return list;
+      }
+
+      function renderReports() {
+        document.getElementById("modeDailyBtn").classList.toggle("active", reportMode === "daily");
+        document.getElementById("modeMonthlyBtn").classList.toggle("active", reportMode === "monthly");
+
+        const days = getReportDays();
+        const today = getTodayYMD();
+        const todaySum = getDaySummary(today);
+
+        if (reportMode === "daily") {
+          document.getElementById("reportPeriodLabel").textContent = `${formatShortDate(days[0].ymd)} – ${formatShortDate(days[days.length - 1].ymd)}`;
+          document.getElementById("mainChartTitle").textContent = "7-Day Stacked Graph";
+          document.getElementById("trendCard").style.display = "none";
+          document.getElementById("heatmapCard").style.display = "none";
+        } else {
+          const ad = parseYMD(reportAnchor);
+          document.getElementById("reportPeriodLabel").textContent = `${MONTHS[ad.getMonth()].toUpperCase()} ${ad.getFullYear()}`;
+          document.getElementById("mainChartTitle").textContent = "Monthly Daily Bars (Done / Leave / Pending)";
+          document.getElementById("trendCard").style.display = "block";
+          document.getElementById("heatmapCard").style.display = "block";
+        }
+
+        const elapsedDays = days.filter(s => s.ymd <= today);
+        const metricDays = elapsedDays.length > 0 ? elapsedDays : days;
+        let totalDone = 0, totalLeave = 0, totalPending = 0, totalAll = 0;
+        metricDays.forEach(s => {
+          totalDone += s.done;
+          totalLeave += s.leave;
+          totalPending += s.pending;
+          totalAll += s.total;
+        });
+        const rate = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
+        const donePct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
+        const leavePct = totalAll > 0 ? Math.round((totalLeave / totalAll) * 100) : 0;
+        const streaks = computeStreaks();
+
+        document.getElementById("repDone").textContent = totalDone;
+        document.getElementById("repDoneSub").textContent = `${donePct}% completed`;
+        document.getElementById("repLeave").textContent = totalLeave;
+        document.getElementById("repLeaveSub").textContent = `${leavePct}% on leave`;
+        document.getElementById("repPendingLabel").textContent = "Today / Left";
+        document.getElementById("repPending").textContent = totalPending;
+        document.getElementById("repPendingSub").textContent = `${todaySum.pending} left today`;
+        document.getElementById("repRate").textContent = `${rate}%`;
+        document.getElementById("repStreakSub").textContent = `Streak: ${streaks.current}d · Best ${streaks.best}d`;
+
+        renderDonut(totalDone, totalLeave, totalPending, totalAll, rate);
+        renderStackedBarChart(days);
+        if (reportMode === "monthly") {
+          renderTrendChart(days);
+          renderHeatmap(days);
+        }
+        renderCategoryBreakdown(metricDays);
+        renderReportTable(days);
+      }
+
+      function renderDonut(done, leave, pending, total, rate) {
+        const wrap = document.getElementById("donutChartWrap");
+        const r = 68, c = 2 * Math.PI * r;
+        const safeTotal = total || 1;
+        const doneLen = (done / safeTotal) * c;
+        const leaveLen = (leave / safeTotal) * c;
+        const pendLen = (pending / safeTotal) * c;
+
+        wrap.innerHTML = `
+          <svg width="184" height="184" viewBox="0 0 184 184" aria-label="Task status donut chart">
+            <circle cx="92" cy="92" r="${r}" fill="none" stroke="var(--surface-soft)" stroke-width="18"></circle>
+            ${total > 0 ? `
+              <circle cx="92" cy="92" r="${r}" fill="none" stroke="var(--done)" stroke-width="18"
+                stroke-dasharray="${doneLen} ${c - doneLen}" stroke-dashoffset="0" transform="rotate(-90 92 92)"
+                style="transition: stroke-dasharray 0.55s ease;"></circle>
+              <circle cx="92" cy="92" r="${r}" fill="none" stroke="var(--leave)" stroke-width="18"
+                stroke-dasharray="${leaveLen} ${c - leaveLen}" stroke-dashoffset="${-doneLen}" transform="rotate(-90 92 92)"
+                style="transition: all 0.55s ease;"></circle>
+              <circle cx="92" cy="92" r="${r}" fill="none" stroke="var(--pending)" stroke-width="18"
+                stroke-dasharray="${pendLen} ${c - pendLen}" stroke-dashoffset="${-(doneLen + leaveLen)}" transform="rotate(-90 92 92)"
+                style="transition: all 0.55s ease;"></circle>
+            ` : ""}
+          </svg>
+          <div class="donut-center">
+            <div class="donut-big" style="color:var(--text);">${rate}%</div>
+            <div class="donut-small">${total} TOTAL</div>
+          </div>
+        `;
+
+        document.getElementById("donutLegend").innerHTML = `
+          <div class="legend-row">
+            <span class="legend-left"><span class="legend-swatch" style="background:var(--done);"></span>Done</span>
+            <span class="legend-val" style="color:var(--done);">${done} (${total ? Math.round((done/total)*100) : 0}%)</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-left"><span class="legend-swatch" style="background:var(--leave);"></span>Leave</span>
+            <span class="legend-val" style="color:var(--leave);">${leave} (${total ? Math.round((leave/total)*100) : 0}%)</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-left"><span class="legend-swatch" style="background:var(--pending);"></span>Pending / Today</span>
+            <span class="legend-val" style="color:var(--pending);">${pending} (${total ? Math.round((pending/total)*100) : 0}%)</span>
+          </div>
+        `;
+      }
+
+      function renderStackedBarChart(days) {
+        const wrap = document.getElementById("mainChartWrap");
+        const tip = document.getElementById("mainChartTooltip");
+        const isMonthly = reportMode === "monthly";
+        const maxVal = Math.max(1, ...days.map(d => d.total));
+        const padL = 28, padR = 12, padT = 16, padB = 30;
+        const barSlot = isMonthly ? 22 : 58;
+        const barW = isMonthly ? 14 : 32;
+        const svgW = Math.max(320, padL + padR + days.length * barSlot);
+        const svgH = 220;
+        const plotH = svgH - padT - padB;
+        const today = getTodayYMD();
+
+        let grid = "";
+        for (let g = 0; g <= 4; g++) {
+          const val = Math.round((maxVal * g) / 4);
+          const y = padT + plotH - (plotH * g) / 4;
+          grid += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" opacity="0.55" />`;
+          grid += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11" font-family="monospace">${val}</text>`;
+        }
+
+        let bars = "";
+        days.forEach((d, i) => {
+          const x = padL + i * barSlot + (barSlot - barW) / 2;
+          const hDone = (d.done / maxVal) * plotH;
+          const hLeave = (d.leave / maxVal) * plotH;
+          const hPend = (d.pending / maxVal) * plotH;
+          const yDone = padT + plotH - hDone;
+          const yLeave = yDone - hLeave;
+          const yPend = yLeave - hPend;
+          const dayDate = parseYMD(d.ymd);
+          const lbl = isMonthly ? pad2(dayDate.getDate()) : `${DOW[dayDate.getDay()]}`;
+          const isToday = d.ymd === today;
+
+          const isFuture = d.ymd > today;
+          bars += `
+            <g class="svg-bar-group" data-bar-idx="${i}" opacity="${isFuture ? "0.35" : "1"}">
+              <rect x="${x - 3}" y="${padT}" width="${barW + 6}" height="${plotH + 4}" fill="transparent"></rect>
+              ${hDone > 0 ? `<rect x="${x}" y="${yDone}" width="${barW}" height="${hDone}" rx="3" fill="var(--done)"></rect>` : ""}
+              ${hLeave > 0 ? `<rect x="${x}" y="${yLeave}" width="${barW}" height="${hLeave}" rx="3" fill="var(--leave)"></rect>` : ""}
+              ${hPend > 0 ? `<rect x="${x}" y="${yPend}" width="${barW}" height="${hPend}" rx="3" fill="var(--pending)" opacity="0.88"></rect>` : ""}
+              <text x="${x + barW / 2}" y="${svgH - 10}" text-anchor="middle" fill="${isToday ? "var(--accent)" : "var(--text-muted)"}" font-weight="${isToday ? "800" : "600"}" font-size="${isMonthly ? "10" : "11"}" font-family="monospace">${lbl}</text>
+            </g>
+          `;
+        });
+
+        wrap.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${svgW} ${svgH}" style="min-width:${isMonthly ? svgW : 300}px;">${grid}${bars}</svg>`;
+
+        const updateTip = (idx) => {
+          const d = days[idx];
+          if (!d) return;
+          tip.innerHTML = `
+            <span style="color:var(--accent);font-weight:700;">${formatPrettyDate(d.ymd)}</span>
+            <span><strong style="color:var(--done);">Done: ${d.done}</strong> · <strong style="color:var(--leave);">Leave: ${d.leave}</strong> · <strong style="color:var(--pending);">Pending: ${d.pending}</strong> · ${d.rate}%</span>
+          `;
+        };
+        const latestIdx = days.findIndex(x => x.ymd === today);
+        updateTip(latestIdx >= 0 ? latestIdx : days.length - 1);
+
+        wrap.querySelectorAll("[data-bar-idx]").forEach(el => {
+          const idx = Number(el.dataset.barIdx);
+          el.addEventListener("mouseenter", () => updateTip(idx));
+          el.addEventListener("click", () => updateTip(idx));
+        });
+      }
+
+      function renderTrendChart(days) {
+        const wrap = document.getElementById("trendChartWrap");
+        const tip = document.getElementById("trendTooltip");
+        const todayStr = getTodayYMD();
+        const validDays = days.filter(d => d.total > 0 && d.ymd <= todayStr);
+        const avg = validDays.length ? Math.round(validDays.reduce((a, b) => a + b.rate, 0) / validDays.length) : 0;
+        document.getElementById("trendAvgLabel").textContent = `AVG ${avg}%`;
+
+        const padL = 34, padR = 16, padT = 18, padB = 28;
+        const stepX = 22;
+        const svgW = Math.max(360, padL + padR + (days.length - 1) * stepX);
+        const svgH = 190;
+        const plotH = svgH - padT - padB;
+
+        const pts = days.map((d, i) => {
+          const x = padL + i * stepX;
+          const y = padT + plotH - (d.rate / 100) * plotH;
+          return { x, y, d };
+        });
+
+        const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+        const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${padT + plotH} L${pts[0].x.toFixed(1)},${padT + plotH} Z`;
+
+        let grid = "";
+        [0, 50, 100].forEach(pct => {
+          const y = padT + plotH - (pct / 100) * plotH;
+          grid += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" />`;
+          grid += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11" font-family="monospace">${pct}%</text>`;
+        });
+
+        const dots = pts.map((p, i) => {
+          const showLbl = i === 0 || (i + 1) % 5 === 0 || i === pts.length - 1;
+          return `
+            <g class="trend-pt" data-pt-idx="${i}">
+              <circle cx="${p.x}" cy="${p.y}" r="10" fill="transparent" style="cursor:pointer;"></circle>
+              <circle class="svg-node" cx="${p.x}" cy="${p.y}" r="${p.d.total > 0 ? 4 : 2.5}" fill="${p.d.leave > 0 ? "var(--leave)" : "var(--accent)"}" stroke="var(--bg-elev)" stroke-width="1.5"></circle>
+              ${showLbl ? `<text x="${p.x}" y="${svgH - 8}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="monospace">${i + 1}</text>` : ""}
+            </g>
+          `;
+        }).join("");
+
+        wrap.innerHTML = `
+          <svg class="chart-svg" viewBox="0 0 ${svgW} ${svgH}" style="min-width:${svgW}px;">
+            <defs>
+              <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            ${grid}
+            <path d="${areaPath}" fill="url(#trendGrad)"></path>
+            <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
+            ${dots}
+          </svg>
+        `;
+
+        wrap.querySelectorAll("[data-pt-idx]").forEach(el => {
+          const show = () => {
+            const d = days[Number(el.dataset.ptIdx)];
+            tip.innerHTML = `<span style="color:var(--accent);font-weight:700;">${formatPrettyDate(d.ymd)}</span><span>Rate: <strong>${d.rate}%</strong> · Done ${d.done} · Leave ${d.leave} · Pending ${d.pending}</span>`;
+          };
+          el.addEventListener("mouseenter", show);
+          el.addEventListener("click", show);
+        });
+      }
+
+      function renderHeatmap(days) {
+        const grid = document.getElementById("heatmapGrid");
+        const firstDay = parseYMD(days[0].ymd).getDay(); // 0=Sun..6=Sat
+        const offset = firstDay === 0 ? 6 : firstDay - 1; // Mon-based
+        const today = getTodayYMD();
+
+        let html = "";
+        for (let i = 0; i < offset; i++) html += `<div class="heat-cell empty"></div>`;
+        days.forEach(d => {
+          const num = parseYMD(d.ymd).getDate();
+          let lvl = "";
+          if (d.total > 0 && d.done > 0) {
+            if (d.rate === 100) lvl = "lvl-4";
+            else if (d.rate >= 70) lvl = "lvl-3";
+            else if (d.rate >= 40) lvl = "lvl-2";
+            else lvl = "lvl-1";
+          }
+          const isFut = d.ymd > today;
+          html += `
+            <button type="button" class="heat-cell ${lvl} ${d.ymd === today ? "today-cell" : ""}" style="${isFut ? "opacity:0.42;" : ""}" data-jump-heat="${d.ymd}" title="${formatPrettyDate(d.ymd)}: ${d.done} done, ${d.leave} leave, ${d.pending} pending">
+              ${num}
+              ${d.leave > 0 ? `<span class="heat-leave-dot"></span>` : ""}
+            </button>
+          `;
+        });
+        grid.innerHTML = html;
+        grid.querySelectorAll("[data-jump-heat]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectedDate = btn.dataset.jumpHeat;
+            switchTab("tasks");
+          });
+        });
+      }
+
+      function renderCategoryBreakdown(days) {
+        const wrap = document.getElementById("categoryBreakdown");
+        const stats = {};
+        CATS.forEach(c => stats[c] = { done: 0, leave: 0, pending: 0, total: 0 });
+        days.forEach(d => {
+          d.list.forEach(t => {
+            const c = stats[t.category] ? t.category : "Other";
+            const s = getStatus(t.id, d.ymd);
+            stats[c].total++;
+            stats[c][s]++;
+          });
+        });
+        const entries = Object.entries(stats).filter(([, v]) => v.total > 0);
+        if (entries.length === 0) {
+          wrap.innerHTML = `<div style="color:var(--text-muted);font-size:0.86rem;">No tasks recorded in this period yet.</div>`;
+          return;
+        }
+        wrap.innerHTML = entries.map(([cat, v]) => {
+          const pct = Math.round((v.done / v.total) * 100);
+          return `
+            <div class="cat-item">
+              <div class="cat-top">
+                <span style="display:inline-flex;align-items:center;gap:7px;">
+                  <span style="width:9px;height:9px;border-radius:3px;background:${CAT_COLORS[cat] || "var(--accent)"};"></span>
+                  ${cat}
+                </span>
+                <span class="cat-meta">${v.done} done · ${v.leave} leave · ${v.pending} left (${pct}%)</span>
+              </div>
+              <div class="bar-track" style="height:7px;">
+                <div class="bar-seg done" style="width:${pct}%;background:${CAT_COLORS[cat] || "var(--done)"};"></div>
+                <div class="bar-seg leave" style="width:${Math.round((v.leave / v.total) * 100)}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderReportTable(days) {
+        const tbody = document.getElementById("reportTableBody");
+        const rev = [...days].reverse();
+        document.getElementById("logCountLabel").textContent = `${rev.length} days`;
+        tbody.innerHTML = rev.map(d => {
+          const color = d.rate >= 80 ? "var(--done)" : d.rate >= 40 ? "var(--pending)" : (d.total === 0 ? "var(--text-muted)" : "var(--leave)");
+          const bg = d.rate >= 80 ? "var(--done-soft)" : d.rate >= 40 ? "var(--pending-soft)" : (d.total === 0 ? "var(--surface-soft)" : "var(--leave-soft)");
+          return `
+            <tr style="cursor:pointer;" onclick="jumpToTaskDate('${d.ymd}')">
+              <td style="font-weight:700;">${formatPrettyDate(d.ymd)}</td>
+              <td style="color:var(--done);font-weight:700;font-family:var(--font-mono);">${d.done}</td>
+              <td style="color:var(--leave);font-weight:700;font-family:var(--font-mono);">${d.leave}</td>
+              <td style="color:var(--pending);font-weight:700;font-family:var(--font-mono);">${d.pending}</td>
+              <td><span class="rate-pill" style="color:${color};background:${bg};">${d.rate}%</span></td>
+            </tr>
+          `;
+        }).join("");
+      }
+      window.jumpToTaskDate = function(ymd) {
+        selectedDate = ymd;
+        switchTab("tasks");
+      };
+
+      /* ============================================================
+         HELPERS: TOAST, CONFIRM, BURST, EXPORT
+         ============================================================ */
+      function showToast(msg, type = "info") {
+        const box = document.getElementById("toastContainer");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(-8px)";
+          el.style.transition = "all 0.25s ease";
+          setTimeout(() => el.remove(), 260);
+        }, 2300);
+      }
+
+      function showConfirm(title, message, onOk) {
+        document.getElementById("confirmModalTitle").textContent = title;
+        document.getElementById("confirmModalMsg").textContent = message;
+        pendingConfirmFn = onOk;
+        document.getElementById("confirmModal").classList.add("open");
+      }
+
+      function spawnBurst(el, type) {
+        if (!state.settings.effects || !el) return;
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const colors = type === "done" ? ["#22d3ee", "#67e8f9", "#cffafe"] : ["#e06c86", "#f5b1c0"];
+        for (let i = 0; i < 14; i++) {
+          const p = document.createElement("span");
+          p.className = "burst-particle";
+          const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+          const dist = 28 + Math.random() * 44;
+          p.style.left = `${cx}px`;
+          p.style.top = `${cy}px`;
+          p.style.background = colors[i % colors.length];
+          p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+          p.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 680);
+        }
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      /* ============================================================
+         AMBIENT SCI-FI PARTICLE CANVAS
+         ============================================================ */
+      const canvas = document.getElementById("fxCanvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let rafId = null;
+
+      function initCanvas() {
+        const w = canvas.width = window.innerWidth;
+        const h = canvas.height = window.innerHeight;
+        const count = Math.min(48, Math.max(22, Math.floor((w * h) / 28000)));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: (Math.random() - 0.5) * 0.25,
+          r: Math.random() * 1.9 + 0.6,
+          a: Math.random() * 0.55 + 0.2
+        }));
+      }
+
+      function animateCanvas() {
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        if (state.settings.effects) {
+          const isDark = state.settings.theme === "dark";
+          const col = isDark ? "56, 189, 248" : "8, 145, 178";
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0) p.x = w;
+            if (p.x > w) p.x = 0;
+            if (p.y < 0) p.y = h;
+            if (p.y > h) p.y = 0;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${col}, ${p.a * (isDark ? 0.75 : 0.35)})`;
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j++) {
+              const q = particles[j];
+              const dist = Math.hypot(p.x - q.x, p.y - q.y);
+              if (dist < 115) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.strokeStyle = `rgba(${col}, ${(1 - dist / 115) * (isDark ? 0.14 : 0.08)})`;
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+              }
+            }
+          }
+        }
+        rafId = requestAnimationFrame(animateCanvas);
+      }
+
+      /* ============================================================
+         LIVE CLOCK
+         ============================================================ */
+      function updateClock() {
+        const now = new Date();
+        document.getElementById("hudClock").textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+        document.getElementById("hudDate").textContent = `${DOW[now.getDay()]} · ${pad2(now.getDate())} ${MONTHS[now.getMonth()]}`;
+      }
+
+      function renderAll() {
+        renderHome();
+        if (activeTab === "tasks") renderTasks();
+        if (activeTab === "report") renderReports();
+      }
+
+      /* ============================================================
+         EVENT WIRING
+         ============================================================ */
+      document.querySelectorAll(".dock-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("quickThemeBtn").addEventListener("click", () => {
+        state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+        saveState();
+        applySettings();
+        showToast(state.settings.theme === "dark" ? "Dark HUD Mode active" : "Light Arctic Mode active");
+      });
+
+      document.getElementById("newQuoteBtn").addEventListener("click", pickNewQuote);
+      document.getElementById("copyQuoteBtn").addEventListener("click", () => {
+        const q = QUOTES[currentQuoteIndex];
+        const text = `"${q.text}" — ${q.author}`;
+        navigator.clipboard?.writeText(text).then(() => showToast("Quote copied!", "done")).catch(() => showToast("Quote ready to share"));
+      });
+
+      // Tasks date navigation
+      document.getElementById("prevDayBtn").addEventListener("click", () => { selectedDate = addDays(selectedDate, -1); renderTasks(); });
+      document.getElementById("nextDayBtn").addEventListener("click", () => { selectedDate = addDays(selectedDate, 1); renderTasks(); });
+      document.getElementById("jumpTodayBtn").addEventListener("click", () => { selectedDate = getTodayYMD(); renderTasks(); });
+      document.getElementById("dateJumpInput").addEventListener("change", (e) => {
+        if (e.target.value) { selectedDate = e.target.value; renderTasks(); }
+      });
+
+      // Schedule toggle
+      document.querySelectorAll("[data-schedule]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          addScheduleType = btn.dataset.schedule;
+          document.querySelectorAll("[data-schedule]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Add task
+      document.getElementById("addTaskForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("newTaskTitle");
+        const title = input.value.trim();
+        if (!title) return;
+        const newTask = {
+          id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          type: addScheduleType,
+          scheduledDate: selectedDate,
+          time: document.getElementById("newTaskTime").value || "",
+          category: document.getElementById("newTaskCategory").value,
+          createdAt: getTodayYMD()
+        };
+        state.tasks.push(newTask);
+        saveState();
+        input.value = "";
+        showToast(addScheduleType === "daily" ? "Daily habit added!" : `Task added for ${formatShortDate(selectedDate)}!`, "done");
+        renderAll();
+      });
+
+      // Filter pills
+      document.querySelectorAll("#taskFilterPills .filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          taskFilter = btn.dataset.filter;
+          renderTasks();
+        });
+      });
+
+      // Edit modal
+      document.getElementById("cancelEditBtn").addEventListener("click", () => document.getElementById("editModal").classList.remove("open"));
+      document.getElementById("editTaskForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("editTaskId").value;
+        const t = state.tasks.find(x => x.id === id);
+        if (t) {
+          t.title = document.getElementById("editTaskTitle").value.trim() || t.title;
+          t.type = document.getElementById("editTaskType").value;
+          t.scheduledDate = document.getElementById("editTaskDate").value || t.scheduledDate;
+          t.category = document.getElementById("editTaskCategory").value;
+          t.time = document.getElementById("editTaskTime").value || "";
+          saveState();
+          renderAll();
+          showToast("Mission updated", "done");
+        }
+        document.getElementById("editModal").classList.remove("open");
+      });
+
+      // Confirm modal
+      document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+        pendingConfirmFn = null;
+        document.getElementById("confirmModal").classList.remove("open");
+      });
+      document.getElementById("confirmOkBtn").addEventListener("click", () => {
+        const fn = pendingConfirmFn;
+        pendingConfirmFn = null;
+        document.getElementById("confirmModal").classList.remove("open");
+        if (fn) fn();
+      });
+
+      // Reports controls
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          reportMode = btn.dataset.mode;
+          renderReports();
+        });
+      });
+      document.getElementById("reportPrevBtn").addEventListener("click", () => {
+        if (reportMode === "daily") reportAnchor = addDays(reportAnchor, -7);
+        else {
+          const d = parseYMD(reportAnchor);
+          d.setMonth(d.getMonth() - 1);
+          reportAnchor = toYMD(d);
+        }
+        renderReports();
+      });
+      document.getElementById("reportNextBtn").addEventListener("click", () => {
+        if (reportMode === "daily") reportAnchor = addDays(reportAnchor, 7);
+        else {
+          const d = parseYMD(reportAnchor);
+          d.setMonth(d.getMonth() + 1);
+          reportAnchor = toYMD(d);
+        }
+        renderReports();
+      });
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const days = getReportDays();
+        const rows = [["Date", "Done", "Leave", "Pending", "Total", "CompletionRate%"]];
+        days.forEach(d => rows.push([d.ymd, d.done, d.leave, d.pending, d.total, d.rate]));
+        const csv = rows.map(r => r.join(",")).join("\n");
+        downloadFile(`nexus-report-${reportMode}-${reportAnchor}.csv`, csv, "text/csv;charset=utf-8;");
+        showToast("CSV report exported!", "done");
+      });
+
+      // Settings controls
+      document.querySelectorAll("[data-set-theme]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.settings.theme = btn.dataset.setTheme;
+          saveState();
+          applySettings();
+        });
+      });
+      document.querySelectorAll("#textSizeGroup .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.settings.textSize = btn.dataset.size;
+          saveState();
+          applySettings();
+          showToast(`Text size: ${btn.textContent}`);
+        });
+      });
+      document.querySelectorAll("#fontStyleGroup .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.settings.fontStyle = btn.dataset.font;
+          saveState();
+          applySettings();
+          showToast(`Text style: ${btn.textContent}`);
+        });
+      });
+      document.getElementById("fxToggleBtn").addEventListener("click", () => {
+        state.settings.effects = !state.settings.effects;
+        saveState();
+        applySettings();
+        showToast(state.settings.effects ? "Sci-Fi FX enabled" : "Sci-Fi FX reduced");
+      });
+
+      // Backup / Import / Demo / Clear
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        downloadFile(`nexus-backup-${getTodayYMD()}.json`, JSON.stringify(state, null, 2), "application/json");
+        showToast("Backup JSON saved!", "done");
+      });
+      document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importFileInput").click());
+      document.getElementById("importFileInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.tasks) && parsed.records) {
+              state = { ...state, ...parsed };
+              saveState();
+              applySettings();
+              renderAll();
+              showToast("Backup restored!", "done");
+            } else {
+              showToast("Invalid backup file", "leave");
+            }
+          } catch {
+            showToast("Could not read JSON file", "leave");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById("loadDemoBtn").addEventListener("click", () => {
+        showConfirm("Load Demo Data", "This replaces current tasks and history with fresh sample habits and 28-day graphs.", () => {
+          const prevSettings = state.settings;
+          state = createSeedData();
+          state.settings = prevSettings;
+          saveState();
+          renderAll();
+          showToast("Demo data loaded!", "done");
+        });
+      });
+      document.getElementById("clearAllBtn").addEventListener("click", () => {
+        showConfirm("Clear All Data", "Delete all habits, tasks, and daily/monthly records from this device?", () => {
+          state.tasks = [];
+          state.records = {};
+          saveState();
+          renderAll();
+          showToast("All records cleared", "leave");
+        });
+      });
+
+      // Click outside modal to close
+      document.querySelectorAll(".modal-overlay").forEach(overlay => {
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) overlay.classList.remove("open");
+        });
+      });
+
+      window.addEventListener("resize", initCanvas);
+
+      /* ============================================================
+         BOOT SEQUENCE
+         ============================================================ */
+      applySettings();
+      updateClock();
+      setInterval(updateClock, 1000);
+      initCanvas();
+      animateCanvas();
+      pickNewQuote(); // Always shows a NEW motivational quote every open!
+      renderHome();
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      }
+    })();
+  </script>
+</body>
+</html>
